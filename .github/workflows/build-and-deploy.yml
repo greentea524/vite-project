@@ -1,34 +1,35 @@
 name: Build and Deploy
 
+# Pull requests run the tests and build. A push to main does the same, then
+# publishes, but only if both passed.
 on:
+  pull_request:
+    branches: [main]
   push:
-    branches: [main, master]
+    branches: [main]
 
+# Read-only by default. Only the deploy job may publish.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# On main, one run at a time, so an older build cannot replace a newer one and
+# a deploy is never cut off halfway. On a pull request, a newer push cancels
+# the older run.
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -59,6 +60,9 @@ jobs:
             echo "The deploy was allowed to continue. See the **Audit dependencies** step for the report."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Test
+        run: npm test
+
       - name: Build
         run: npm run build
         env:
@@ -68,11 +72,16 @@ jobs:
           VITE_MULTIPLAYER_URL: https://vite-project-yazf.onrender.com
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
