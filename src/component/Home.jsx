@@ -48,6 +48,51 @@ function Home() {
           <ProjectLinks />
         </div>
 
+        <aside
+          className="home-spotlight animate-fade-in-up"
+          style={{ animationDelay: "0.35s" }}
+          aria-labelledby="baby-app-spotlight-heading"
+        >
+          <div className="home-spotlight-body">
+            <div className="home-spotlight-eyebrow">
+              <span className="project-badge">Public Release</span>
+              <span className="home-spotlight-label">
+                <i className="fa fa-child" aria-hidden="true"></i> Baby App
+              </span>
+            </div>
+            <h2
+              id="baby-app-spotlight-heading"
+              className="home-spotlight-title"
+            >
+              Every feed, nap and diaper. One shared log.
+            </h2>
+            <p className="home-spotlight-copy">
+              Baby App is now open to the public — track feeds, diapers, sleep,
+              pumping, WHO growth charts, and medicine across parents and
+              caregivers in real time, with CSV/PDF doctor exports and nursery
+              mode.
+            </p>
+            <ul className="project-highlights">
+              <li>Free right now</li>
+              <li>Works offline</li>
+              <li>No ads</li>
+              <li>No tracking</li>
+            </ul>
+          </div>
+          <div className="home-spotlight-actions">
+            <a
+              className="home-spotlight-cta"
+              href="https://a-baby-app.web.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Visit Baby App (opens in a new tab)"
+            >
+              <span>Visit Baby App</span>
+              <i className="fa fa-external-link" aria-hidden="true"></i>
+            </a>
+          </div>
+        </aside>
+
         {/* Full-bleed within the centred column: .home centres its children,
             and the dashboard wants the width, not the centring.
 

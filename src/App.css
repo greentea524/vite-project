@@ -503,6 +503,202 @@ button.game-link {
   border-bottom-color: currentColor;
 }
 
+/* Public-release spotlight (Home) and featured card (Projects).
+   Opaque light surface (#fcfcfc) rather than a translucent wash so text,
+   badges, and highlight chips keep verified WCAG AA contrast over every
+   retro theme chrome (98.css #c0c0c0, XP.css #ece9d8, 7.css #fff). */
+.home-spotlight {
+  width: min(860px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  text-align: left;
+  background: #fcfcfc;
+  border: 1px solid rgba(10, 36, 106, 0.16);
+  border-left: 5px solid var(--brand-start);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(10, 36, 106, 0.1);
+  padding: 1.4rem 1.6rem;
+  box-sizing: border-box;
+}
+
+.home-spotlight-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.home-spotlight-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.project-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(90deg, var(--brand-start), var(--brand-end));
+}
+
+.home-spotlight-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--brand-start);
+}
+
+.home-spotlight-label .fa,
+.project-featured-title .fa {
+  color: var(--brand-start);
+  padding: 0;
+  font-size: 1em;
+}
+
+.home-spotlight-title {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+  line-height: 1.25;
+  color: #1b1f24;
+}
+
+.home-spotlight-copy {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #343a40;
+}
+
+.home-spotlight-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.home-spotlight .home-spotlight-cta,
+.home-spotlight .home-spotlight-cta:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.75rem 1.35rem;
+  border-radius: 999px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: linear-gradient(90deg, var(--brand-start), var(--brand-end));
+  box-shadow: 0 4px 15px rgba(10, 36, 106, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.home-spotlight .home-spotlight-cta .fa,
+.game-card--featured .project-featured-cta .fa {
+  color: #fff;
+  padding: 0;
+  font-size: 0.95em;
+}
+
+.home-spotlight .home-spotlight-cta:hover,
+.home-spotlight .home-spotlight-cta:focus {
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(90deg, var(--brand-end), var(--brand-start));
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(10, 36, 106, 0.38);
+}
+
+.game-card--featured {
+  grid-column: 1 / -1;
+  background: #fcfcfc;
+  border: 1px solid rgba(10, 36, 106, 0.18);
+  border-left: 5px solid var(--brand-start);
+  text-align: left;
+}
+
+.project-featured-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.project-featured-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.project-featured-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #1b1f24;
+}
+
+.project-tagline {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--brand-end);
+}
+
+.game-card--featured .project-featured-cta,
+.game-card--featured .project-featured-cta:visited {
+  min-height: 44px;
+  padding: 0.65rem 1.25rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  color: #fff;
+  background: linear-gradient(90deg, var(--brand-start), var(--brand-end));
+  box-shadow: 0 4px 15px rgba(10, 36, 106, 0.28);
+}
+
+.game-card--featured .project-featured-cta:hover,
+.game-card--featured .project-featured-cta:focus {
+  color: #fff;
+  background: linear-gradient(90deg, var(--brand-end), var(--brand-start));
+  box-shadow: 0 6px 20px rgba(10, 36, 106, 0.38);
+}
+
+.project-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  list-style: none;
+  margin: 0.15rem 0 0;
+  padding: 0;
+}
+
+.project-highlights li {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #104281;
+  background: rgba(10, 36, 106, 0.07);
+  border: 1px solid rgba(10, 36, 106, 0.16);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+}
+
 .utilities-launch {
   display: flex;
   flex-direction: column;
@@ -746,6 +942,17 @@ button.game-link {
    both colour schemes. */
 
 @media (max-width: 768px) {
+  .home-spotlight {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1.2rem;
+  }
+
+  .home-spotlight .home-spotlight-cta {
+    width: 100%;
+  }
+
   .fuel-form-grid,
   .fuel-results {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -768,6 +975,10 @@ button.game-link {
   .game-link {
     border-radius: 14px;
     width: 100%;
+  }
+
+  .game-card--featured .project-featured-cta {
+    justify-content: center;
   }
 
   .game-link-description {

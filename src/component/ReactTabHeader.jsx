@@ -43,12 +43,16 @@ const LOCAL_GAMES = [
 // are written down, which is the part that reads as ownership.
 const APPLICATIONS = [
   {
-    title: "Baby Tracker",
+    title: "Baby App",
+    badge: "Now Public",
+    featured: true,
     icon: "fa-child",
-    href: "https://baby-6f5b0.web.app",
+    href: "https://a-baby-app.web.app/",
     source: "https://github.com/greentea524/baby-app",
+    tagline: "Every feed, nap and diaper. One shared log.",
     description:
-      "Flutter web PWA for tracking a baby's feeding, diaper changes, and growth. Google sign-in with real-time sync across caregivers via Firebase Auth and Firestore.",
+      "Installable web PWA for tracking feeds, diapers, sleep, pumping and fridge bottles, WHO growth charts, medicine, and nursery mode — synced in real time across parents and caregivers, with CSV/PDF doctor exports.",
+    highlights: ["Free right now", "Works offline", "No ads", "No tracking"],
   },
   {
     title: "React Kanban Board",
@@ -181,20 +185,50 @@ class ReactTabHeader extends Component {
         <h6 className="games-section-title">{title}</h6>
         <div className="games-grid">
           {projects.map((project) => (
-            <div className="game-card" key={project.title}>
-              <a
-                className="game-link"
-                href={project.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${project.title} (opens in a new tab)`}
-              >
-                <span className="game-link-title-row">
-                  <i className={`fa ${project.icon}`} aria-hidden="true"></i>{" "}
-                  {project.title}
-                </span>
-                <i className="fa fa-external-link" aria-hidden="true"></i>
-              </a>
+            <div
+              className={`game-card${project.featured ? " game-card--featured" : ""}`}
+              key={project.title}
+            >
+              {project.featured ? (
+                <div className="project-featured-head">
+                  <div className="project-featured-meta">
+                    {project.badge && (
+                      <span className="project-badge">{project.badge}</span>
+                    )}
+                    <div className="project-featured-title">
+                      <i className={`fa ${project.icon}`} aria-hidden="true"></i>{" "}
+                      {project.title}
+                    </div>
+                    {project.tagline && (
+                      <p className="project-tagline">{project.tagline}</p>
+                    )}
+                  </div>
+                  <a
+                    className="game-link project-featured-cta"
+                    href={project.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit ${project.title} (opens in a new tab)`}
+                  >
+                    <span>Visit {project.title}</span>
+                    <i className="fa fa-external-link" aria-hidden="true"></i>
+                  </a>
+                </div>
+              ) : (
+                <a
+                  className="game-link"
+                  href={project.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${project.title} (opens in a new tab)`}
+                >
+                  <span className="game-link-title-row">
+                    <i className={`fa ${project.icon}`} aria-hidden="true"></i>{" "}
+                    {project.title}
+                  </span>
+                  <i className="fa fa-external-link" aria-hidden="true"></i>
+                </a>
+              )}
               <p className="game-link-description">
                 {project.description}
                 {project.note && (
@@ -204,6 +238,13 @@ class ReactTabHeader extends Component {
                   </>
                 )}
               </p>
+              {project.highlights && (
+                <ul className="project-highlights">
+                  {project.highlights.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
               {project.source && (
                 <p className="project-source">
                   <a
