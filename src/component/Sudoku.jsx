@@ -290,7 +290,8 @@ function Sudoku() {
     <div className="sudoku">
       <h3 className="sudoku-title">Sudoku</h3>
       <p className="sudoku-instructions">
-        Click a cell, then type 1–9. Press Backspace or Delete to clear.
+        Pick a cell, then type 1–9 or use the number pad. Backspace or ⌫
+        clears it.
       </p>
 
       <div className="sudoku-difficulty">

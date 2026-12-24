@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { convertStateForUnitSystem, parsePositiveNumber } from "./fuelUnits.js";
 
 const UNIT_SYSTEMS = {
   metric: {
@@ -26,9 +27,6 @@ const UNIT_SYSTEMS = {
   },
 };
 
-const METRIC_TO_IMPERIAL_DISTANCE = 0.621371;
-const LITRES_PER_GALLON = 3.785411784;
-const MPG_CONSTANT = 235.214583;
 const NUMBER_FORMATTERS = {
   0: new Intl.NumberFormat(undefined, {
     minimumFractionDigits: 0,
@@ -44,6 +42,11 @@ const NUMBER_FORMATTERS = {
   }),
 };
 
+const CURRENCY_FORMATTER = new Intl.NumberFormat(undefined, {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 const INITIAL_STATE = {
   unitSystem: "imperial",
   distance: "",
@@ -51,62 +54,13 @@ const INITIAL_STATE = {
   price: "",
 };
 
-function parsePositiveNumber(value) {
-  if (value === "") return null;
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return null;
-  return parsed;
-}
-
 function formatNumber(value, digits = 2) {
   const formatter = NUMBER_FORMATTERS[digits] || NUMBER_FORMATTERS[2];
   return formatter.format(value);
 }
 
 function formatCurrency(value) {
-  return `$${formatNumber(value, 2)}`;
-}
-
-function convertStateForUnitSystem(state, nextUnitSystem) {
-  if (state.unitSystem === nextUnitSystem) {
-    return state;
-  }
-
-  const distance = parsePositiveNumber(state.distance);
-  const efficiency = parsePositiveNumber(state.efficiency);
-  const price = parsePositiveNumber(state.price);
-
-  if (state.unitSystem === "metric" && nextUnitSystem === "imperial") {
-    return {
-      unitSystem: nextUnitSystem,
-      distance:
-        distance === null
-          ? state.distance
-          : formatNumber(distance * METRIC_TO_IMPERIAL_DISTANCE, 2),
-      efficiency:
-        efficiency === null
-          ? state.efficiency
-          : formatNumber(MPG_CONSTANT / efficiency, 2),
-      price:
-        price === null
-          ? state.price
-          : formatNumber(price * LITRES_PER_GALLON, 2),
-    };
-  }
-
-  return {
-    unitSystem: nextUnitSystem,
-    distance:
-      distance === null
-        ? state.distance
-        : formatNumber(distance / METRIC_TO_IMPERIAL_DISTANCE, 2),
-    efficiency:
-      efficiency === null
-        ? state.efficiency
-        : formatNumber(MPG_CONSTANT / efficiency, 2),
-    price:
-      price === null ? state.price : formatNumber(price / LITRES_PER_GALLON, 2),
-  };
+  return `$${CURRENCY_FORMATTER.format(value)}`;
 }
 
 function getValidationErrors(state) {
@@ -185,7 +139,7 @@ const FuelCalculator = () => {
 
           <div
             className="fuel-unit-toggle"
-            role="radiogroup"
+            role="group"
             aria-label="Unit system"
           >
             {Object.entries(UNIT_SYSTEMS).map(([key, config]) => (
@@ -210,6 +164,10 @@ const FuelCalculator = () => {
               </label>
               <input
                 id="fuel-distance"
+                aria-invalid={Boolean(validationErrors.distance)}
+                aria-describedby={
+                  validationErrors.distance ? "fuel-distance-error" : undefined
+                }
                 type="number"
                 className="form-control"
                 value={state.distance}
@@ -224,7 +182,11 @@ const FuelCalculator = () => {
                 placeholder={`Enter distance in ${unitConfig.distanceUnit}`}
               />
               {validationErrors.distance && (
-                <div className="fuel-field-error" role="alert">
+                <div
+                  id="fuel-distance-error"
+                  className="fuel-field-error"
+                  role="alert"
+                >
                   {validationErrors.distance}
                 </div>
               )}
@@ -236,6 +198,10 @@ const FuelCalculator = () => {
               </label>
               <input
                 id="fuel-efficiency"
+                aria-invalid={Boolean(validationErrors.efficiency)}
+                aria-describedby={
+                  validationErrors.efficiency ? "fuel-efficiency-error" : undefined
+                }
                 type="number"
                 className="form-control"
                 value={state.efficiency}
@@ -252,7 +218,11 @@ const FuelCalculator = () => {
                 }
               />
               {validationErrors.efficiency && (
-                <div className="fuel-field-error" role="alert">
+                <div
+                  id="fuel-efficiency-error"
+                  className="fuel-field-error"
+                  role="alert"
+                >
                   {validationErrors.efficiency}
                 </div>
               )}
@@ -264,6 +234,10 @@ const FuelCalculator = () => {
               </label>
               <input
                 id="fuel-price"
+                aria-invalid={Boolean(validationErrors.price)}
+                aria-describedby={
+                  validationErrors.price ? "fuel-price-error" : undefined
+                }
                 type="number"
                 className="form-control"
                 value={state.price}
@@ -278,7 +252,11 @@ const FuelCalculator = () => {
                 placeholder={`Enter price ${unitConfig.priceUnit}`}
               />
               {validationErrors.price && (
-                <div className="fuel-field-error" role="alert">
+                <div
+                  id="fuel-price-error"
+                  className="fuel-field-error"
+                  role="alert"
+                >
                   {validationErrors.price}
                 </div>
               )}

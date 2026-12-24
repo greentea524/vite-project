@@ -1,6 +1,6 @@
 import "./App.css";
 import ReactTabHeader from "./component/ReactTabHeader.jsx";
-import React, { useReducer, useEffect } from "react";
+import React, { useReducer, useEffect, useRef } from "react";
 
 const ACTIONS = {
   CHANGE_THEME: "CHANGE_THEME",
@@ -23,17 +23,36 @@ function reducer(state, action) {
   }
 }
 
+const DEFAULT_THEME = "xp.css";
+
+// Storage can throw (blocked cookies, some private modes); a theme choice is
+// not worth failing to render over. index.html reads the same key before first
+// paint, so a remembered theme does not flash XP on load.
+function readSavedTheme() {
+  try {
+    const saved = localStorage.getItem("theme");
+    return Object.hasOwn(THEME_FILES, saved) ? saved : DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
+}
+
 function App() {
-  const [state, dispatch] = useReducer(reducer, {
-    theme: "xp.css",
-  });
-  const [showCredits, setShowCredits] = React.useState(false);
+  const [state, dispatch] = useReducer(reducer, undefined, () => ({
+    theme: readSavedTheme(),
+  }));
+  const creditsRef = useRef(null);
 
   useEffect(() => {
     // The default theme is a static <link id="theme-css"> in index.html so
     // the first paint is already styled; switching just retargets its href
     const link = document.getElementById("theme-css");
     link.href = `${import.meta.env.BASE_URL}${THEME_FILES[state.theme]}`;
+    try {
+      localStorage.setItem("theme", state.theme);
+    } catch {
+      // Not remembered this time; the switch itself still worked
+    }
   }, [state.theme]);
 
   const handleThemeChange = (event) => {
@@ -89,17 +108,8 @@ function App() {
                 a real button responds to both, and this only handled Enter
                 (#148). */}
             <span
-              onClick={() => setShowCredits(true)}
-              style={{
-                marginLeft: 'auto',
-                cursor: 'pointer',
-                fontSize: '1.1rem',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                minWidth: '44px',
-                minHeight: '44px',
-              }}
+              className="theme-credits-btn"
+              onClick={() => creditsRef.current.showModal()}
               aria-label="Theme Credits"
               title="Theme Credits"
               role="button"
@@ -107,7 +117,7 @@ function App() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  setShowCredits(true);
+                  creditsRef.current.showModal();
                 }
               }}
             >
@@ -116,37 +126,45 @@ function App() {
           </section>
         </div>
 
-        {showCredits && (
-          <div className="modal-overlay" style={{
-            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center'
-          }}>
-            <div className="window" style={{ width: '400px', maxWidth: '90%' }}>
-              <div className="title-bar">
-                <div className="title-bar-text">Theme Credits</div>
-                <div className="title-bar-controls">
-                  <button aria-label="Close" onClick={() => setShowCredits(false)}></button>
-                </div>
+        {/* showModal() supplies what the hand-built overlay lacked: Escape to
+            close, focus kept inside, and focus returned to the button. A click
+            whose target is the dialog itself landed on the backdrop. */}
+        <dialog
+          ref={creditsRef}
+          className="credits-dialog"
+          aria-labelledby="credits-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) event.currentTarget.close();
+          }}
+        >
+          <div className="window">
+            <div className="title-bar">
+              <div className="title-bar-text" id="credits-title">
+                Theme Credits
               </div>
-              <div className="window-body" style={{ padding: '16px' }}>
-                <p>These awesome CSS themes are open-source projects created by the community:</p>
-                <ul style={{ margin: '16px 0', paddingLeft: '24px' }}>
-                  <li style={{ marginBottom: '8px' }}>
-                    <strong>Windows 98</strong> (`98.css`) by Jordan Scales (<a href="https://github.com/jdan" target="_blank" rel="noreferrer">@jdan</a>)
-                  </li>
-                  <li style={{ marginBottom: '8px' }}>
-                    <strong>Windows XP</strong> (`xp.css`) by <a href="https://github.com/botoxparty" target="_blank" rel="noreferrer">@botoxparty</a>
-                  </li>
-                  <li>
-                    <strong>Windows 7</strong> (`7.css`) by Khang Nguyen (<a href="https://github.com/khang-nd" target="_blank" rel="noreferrer">@khang-nd</a>)
-                  </li>
-                </ul>
-                <div style={{ textAlign: 'center', marginTop: '24px' }}>
-                  <button onClick={() => setShowCredits(false)}>Awesome!</button>
-                </div>
+              <div className="title-bar-controls">
+                <button aria-label="Close" onClick={() => creditsRef.current.close()}></button>
+              </div>
+            </div>
+            <div className="window-body" style={{ padding: '16px' }}>
+              <p>These awesome CSS themes are open-source projects created by the community:</p>
+              <ul style={{ margin: '16px 0', paddingLeft: '24px' }}>
+                <li style={{ marginBottom: '8px' }}>
+                  <strong>Windows 98</strong> (<code>98.css</code>) by Jordan Scales (<a href="https://github.com/jdan" target="_blank" rel="noreferrer">@jdan</a>)
+                </li>
+                <li style={{ marginBottom: '8px' }}>
+                  <strong>Windows XP</strong> (<code>xp.css</code>) by <a href="https://github.com/botoxparty" target="_blank" rel="noreferrer">@botoxparty</a>
+                </li>
+                <li>
+                  <strong>Windows 7</strong> (<code>7.css</code>) by Khang Nguyen (<a href="https://github.com/khang-nd" target="_blank" rel="noreferrer">@khang-nd</a>)
+                </li>
+              </ul>
+              <div style={{ textAlign: 'center', marginTop: '24px' }}>
+                <button onClick={() => creditsRef.current.close()}>Awesome!</button>
               </div>
             </div>
           </div>
-        )}
+        </dialog>
 
         <div className="window">
           <div className="title-bar">

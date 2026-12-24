@@ -16,8 +16,12 @@ let board = [];
 let difficulty = 0;
 let score = 0;
 let scoreAdded = false;
+let flagMode = false;
+let nextRound = null;
 
 export function newGame() {
+  clearTimeout(nextRound);
+  nextRound = null;
   scoreAdded = false;
 
   var boardSizeChoice = BOARD_SIZE;
@@ -49,32 +53,54 @@ function renderBoard() {
 }
 
 export function setListeners() {
-  var boardElement = document.querySelector(".board");
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
+  const boardElement = document.querySelector(".board");
   boardElement.style.setProperty("--size", BOARD_SIZE);
-  boardElement.addEventListener("click", (e) => {
-    if (!e.target.matches("[data-status]")) return;
 
-    board = revealTile(board, {
+  // Touch has no right-click, so flag mode makes a tap place the flag instead
+  const flagButton = document.querySelector(".flagmode");
+  const setFlagMode = (on) => {
+    flagMode = on;
+    flagButton.setAttribute("aria-pressed", String(on));
+  };
+  setFlagMode(false);
+  flagButton.addEventListener("click", () => setFlagMode(!flagMode), options);
+
+  const play = (e, action) => {
+    // nextRound is pending once a round is decided: ignore clicks until then
+    if (nextRound || !e.target.matches("[data-status]")) return;
+
+    board = action(board, {
       x: parseInt(e.target.dataset.x),
       y: parseInt(e.target.dataset.y),
     });
-
     renderBoard();
-  });
+  };
 
-  boardElement.addEventListener("contextmenu", (e) => {
-    if (!e.target.matches("[data-status]")) return;
+  boardElement.addEventListener(
+    "click",
+    (e) => play(e, flagMode ? markTile : revealTile),
+    options,
+  );
 
-    e.preventDefault();
-    board = markTile(board, {
-      x: parseInt(e.target.dataset.x),
-      y: parseInt(e.target.dataset.y),
-    });
-  });
+  boardElement.addEventListener(
+    "contextmenu",
+    (e) => {
+      e.preventDefault();
+      play(e, markTile);
+    },
+    options,
+  );
 
-  document.querySelector(".newgame").addEventListener("click", (e) => {
-    newGame();
-  });
+  document.querySelector(".newgame").addEventListener("click", newGame, options);
+
+  return () => {
+    listeners.abort();
+    // The next round draws into elements that are about to be gone
+    clearTimeout(nextRound);
+    nextRound = null;
+  };
 }
 
 function refreshScore() {
@@ -101,7 +127,12 @@ function tileToElement(tile) {
   element.dataset.status = tile.status;
   element.dataset.x = tile.x;
   element.dataset.y = tile.y;
-  element.textContent = tile.adjacentMinesCount || "";
+  element.textContent =
+    tile.status === TILE_STATUSES.MARKED
+      ? "🚩"
+      : tile.status === TILE_STATUSES.MINE
+        ? "💣"
+        : tile.adjacentMinesCount || "";
   return element;
 }
 
@@ -117,11 +148,6 @@ function checkGameEnd() {
   const win = checkWin(board);
   const lose = checkLose(board);
   var messageText = document.querySelector(".subtext");
-  var newGameButton = document.querySelector(".newgame");
-  // if (win || lose) {
-  //   boardElement.addEventListener("click", stopProp, { capture: true })
-  //   boardElement.addEventListener("contextmenu", stopProp, { capture: true })
-  // }
 
   if (win) {
     if (!scoreAdded) {
@@ -132,9 +158,7 @@ function checkGameEnd() {
       refreshScore();
       refreshLevel();
       messageText.textContent = "You Win" + " +" + thisRoundScore;
-      setTimeout(function () {
-        newGameButton.click();
-      }, 2000);
+      nextRound = setTimeout(newGame, 2000);
     }
   }
   if (lose) {
@@ -146,14 +170,8 @@ function checkGameEnd() {
         if (tile.mine) board = revealTile(board, tile);
       });
     });
-    setTimeout(function () {
-      newGameButton.click();
-    }, 2000);
+    nextRound = setTimeout(newGame, 2000);
   }
-}
-
-function stopProp(e) {
-  e.stopImmediatePropagation();
 }
 
 function getMinePositions(boardSize, numberOfMines) {

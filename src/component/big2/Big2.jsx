@@ -292,7 +292,7 @@ function Big2() {
       {!Network.isConfigured() && (
         <p className="big2-muted">Multiplayer isn’t configured in this build.</p>
       )}
-      <a className="big2-link-btn" href="../">
+      <a className="big2-link-btn" href="../#games">
         ‹ Back to Games
       </a>
       {showInstructions && <InstructionsOverlay onClose={() => setShowInstructions(false)} />}

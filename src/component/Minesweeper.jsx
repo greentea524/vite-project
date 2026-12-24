@@ -3,22 +3,28 @@ import "./minesweeper/styles.css";
 import { newMineGame } from "./minesweeper/initGame.js";
 
 function Minesweeper() {
-  useEffect(() => {
-    newMineGame();
-  }, []);
+  useEffect(() => newMineGame(), []);
 
   return (
     <div className="minesweeper-container">
+      <h3>Minesweeper</h3>
       <div className="title">
-        Points: <span className="scoreboard odometer"></span>
+        Level: <span className="level odometer"></span> · Points:{" "}
+        <span className="scoreboard odometer"></span>
       </div>
-      <div className="gamestatus"></div>
-      <div className="subtext"></div>
-      <div className="somediv">
+      <div className="subtext" role="status"></div>
+      <div className="minesweeper-actions">
         <button type="button" className="newgame">
-          Level <span className="level odometer"></span>
+          New Game
+        </button>
+        <button type="button" className="flagmode" aria-pressed="false">
+          🚩 Flag mode
         </button>
       </div>
+      <p className="minesweeper-help">
+        Click to reveal a tile. Right-click, or turn on flag mode, to mark a
+        mine.
+      </p>
 
       <div className="board-wrapper">
         <div className="board"></div>

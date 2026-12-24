@@ -34,6 +34,12 @@
   --brand-end: #2f5f8f;
 }
 
+/* Tabs differ in height; without this the whole page shifts sideways as the
+   scrollbar comes and goes. */
+html {
+  scrollbar-gutter: stable;
+}
+
 #root {
   width: 100%;
   margin: 0 auto;
@@ -81,8 +87,8 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(circle at 15% 50%, rgba(189, 52, 254, 0.08), transparent 25%),
-              radial-gradient(circle at 85% 30%, rgba(97, 218, 251, 0.08), transparent 25%);
+  background: radial-gradient(circle at 15% 50%, rgba(10, 36, 106, 0.05), transparent 25%),
+              radial-gradient(circle at 85% 30%, rgba(47, 95, 143, 0.07), transparent 25%);
 }
 
 .home {
@@ -191,8 +197,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: #0d6efd;
-  border: 2px solid #0d6efd;
+  color: var(--brand-start);
+  border: 2px solid var(--brand-start);
   background: #fff;
   text-decoration: none;
   border-radius: 999px;
@@ -211,9 +217,10 @@
 .home-buttons .my-button:hover,
 .home-buttons .my-button:focus {
   color: #fff;
-  background: #0d6efd;
-  box-shadow: 0 0 15px rgba(13, 110, 253, 0.6);
-  transform: scale(1.05);
+  background: var(--brand-start);
+  /* styles.css widens .my-button on hover, which shoved its neighbours */
+  padding: 0.7rem 1.2rem;
+  box-shadow: 0 4px 15px rgba(10, 36, 106, 0.28);
 }
 
 .home-social {
@@ -292,6 +299,34 @@ div.navbrand {
   transform: translateY(-50%);
 }
 
+/* 7.css styles [role="button"] as a full button, so undo that here */
+.theme-credits-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.credits-dialog {
+  width: 400px;
+  max-width: 90%;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.credits-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
 .theme-switcher .field-row {
   display: inline-flex;
   align-items: center;
@@ -339,8 +374,12 @@ div.navbrand {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 0.75rem;
-  width: min(860px, 100%);
-  margin: 0 auto;
+  width: 100%;
+}
+
+/* Longer copy and longer names than the games, so three across, not four */
+.games-grid--projects {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
 }
 
 .game-card {
@@ -397,8 +436,9 @@ div.navbrand {
   color: #fff;
   text-decoration: none;
   font-weight: 700;
+  text-align: left;
   background: linear-gradient(90deg, var(--brand-start), var(--brand-end));
-  box-shadow: 0 4px 15px rgba(189, 52, 254, 0.3);
+  box-shadow: 0 4px 15px rgba(10, 36, 106, 0.28);
   transition: all 0.3s ease;
 }
 
@@ -406,13 +446,20 @@ div.navbrand {
   color: #fff;
 }
 
+.game-link-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  line-height: 1.25;
+}
+
 .game-link:hover,
 .game-link:focus {
-  background: linear-gradient(90deg, #991deb, #3ebbf0);
+  background: linear-gradient(90deg, var(--brand-end), var(--brand-start));
   color: #fff;
   text-decoration: none;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(189, 52, 254, 0.4);
+  box-shadow: 0 6px 20px rgba(10, 36, 106, 0.38);
 }
 
 button.game-link {
@@ -428,10 +475,11 @@ button.game-link {
   align-items: center;
   gap: 0.45rem;
   padding: 0.45rem 0.95rem;
-  border: 2px solid #0d6efd;
+  min-height: 44px;
+  border: 2px solid var(--brand-start);
   border-radius: 999px;
   background: #fff;
-  color: #0d6efd;
+  color: var(--brand-start);
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -440,11 +488,40 @@ button.game-link {
     transform 0.2s ease;
 }
 
-.games-back-btn:hover,
-.games-back-btn:focus {
-  background: #0d6efd;
+.games-back-btn .fa {
+  color: inherit;
+}
+
+.games-back-btn:hover {
+  background: var(--brand-start);
   color: #fff;
   transform: translateY(-1px);
+}
+
+/* The retro themes drop or restyle the browser's focus ring. */
+.game-link:focus-visible,
+.games-back-btn:focus-visible,
+.home-buttons .my-button:focus-visible,
+.home-social a:focus-visible,
+.home-spotlight-cta:focus-visible,
+.tabs-shell .nav-link:focus-visible,
+.theme-credits-btn:focus-visible {
+  outline: 3px solid var(--brand-end);
+  outline-offset: 2px;
+}
+
+/* 7.css lays its glossy hover/pressed states over every button as
+   pseudo-elements, which hid these backgrounds: the selected tab came out as
+   white text on pale blue. */
+.game-link::before,
+.game-link::after,
+.games-back-btn::before,
+.games-back-btn::after,
+.theme-credits-btn::before,
+.theme-credits-btn::after,
+.tabs-shell .nav-link::before,
+.tabs-shell .nav-link::after {
+  content: none !important;
 }
 
 .game-link-content {
@@ -489,8 +566,8 @@ button.game-link {
 }
 
 /* The cards are a translucent wash, so this link is read against the theme
-   chrome too: #0d6efd managed 2.52:1 on 98.css and the brand purple 2.81:1
-   on hover. Darker steps of the same hues — 5.57:1 and 6.14:1 there. */
+   chrome too: #0d6efd managed 2.52:1 on 98.css, where this darker step of
+   the same hue is 5.57:1. */
 .project-source a {
   color: #104281;
   text-decoration: none;
@@ -499,7 +576,7 @@ button.game-link {
 
 .project-source a:hover,
 .project-source a:focus {
-  color: #5f1583;
+  color: var(--brand-start);
   border-bottom-color: currentColor;
 }
 
@@ -764,6 +841,14 @@ button.game-link {
   width: 100%;
 }
 
+/* The title wrapped out of the bar at 320px */
+.App > .window > .title-bar .title-bar-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .tabs-shell > .tab-content {
   min-height: 620px;
   width: 100%;
@@ -808,6 +893,12 @@ button.game-link {
   -webkit-text-fill-color: transparent;
 }
 
+.fuel-calculator-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
 .fuel-calculator-intro {
   margin: 0;
   color: #495057;
@@ -816,6 +907,7 @@ button.game-link {
 
 .fuel-unit-toggle {
   display: inline-flex;
+  align-self: flex-start;
   background: rgba(0, 0, 0, 0.05);
   padding: 0.25rem;
   border-radius: 999px;
@@ -865,7 +957,7 @@ button.game-link {
 
 .fuel-field-error {
   margin-top: 0.35rem;
-  color: var(--brand-end);
+  color: #8b1a24;
   font-size: 0.9rem;
   line-height: 1.35;
 }
@@ -885,6 +977,10 @@ button.game-link {
 .modern-calculator-card .form-control::placeholder {
   color: #8a939b; /* clearer placeholder for light mode */
   opacity: 1;
+}
+
+.modern-calculator-card .form-control[aria-invalid="true"] {
+  border-color: #8b1a24;
 }
 
 .modern-calculator-card .form-control:focus {
@@ -960,8 +1056,16 @@ button.game-link {
 }
 
 @media (max-width: 576px) {
+  #root {
+    padding: 0.75rem;
+  }
+
   .tabs-shell > .tab-content {
     min-height: 480px;
+  }
+
+  .modern-calculator-card {
+    padding: 1.1rem;
   }
 
   .games-grid {
@@ -990,9 +1094,6 @@ button.game-link {
     grid-template-columns: 1fr;
   }
 
-  .fuel-calculator-body {
-    padding: 0.85rem;
-  }
 }
 
 /* Modern Bootstrap Nav Pills Overrides */
@@ -1028,7 +1129,7 @@ button.game-link {
 .tabs-shell .nav-pills .nav-link.active {
   background: linear-gradient(90deg, var(--brand-start), var(--brand-end));
   color: #fff;
-  box-shadow: 0 4px 15px rgba(189, 52, 254, 0.3);
+  box-shadow: 0 4px 15px rgba(10, 36, 106, 0.28);
 }
 
 /* Sub-tabs for Utilities */
@@ -1065,4 +1166,35 @@ button.game-link {
   background: transparent;
   color: var(--brand-start);
   border-bottom: 2px solid var(--brand-start);
+}
+
+/* All four tabs on one row on a phone; they used to wrap three and one. */
+@media (max-width: 576px) {
+  .tabs-shell .nav-pills {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    padding: 0.35rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  .tabs-shell .nav-pills .nav-item {
+    min-width: 0;
+  }
+
+  .tabs-shell .nav-pills .nav-link {
+    min-width: 0;
+    padding: 0.5rem 0.2rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up {
+    opacity: 1;
+    animation: none;
+  }
+
+  .home-logos a {
+    animation: none;
+  }
 }

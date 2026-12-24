@@ -572,7 +572,9 @@ function DiceBlackjack() {
   return (
     <div className="p-3" style={{ maxWidth: 760, width: "100%" }}>
       <h3>Dice 21: Player vs Dealer</h3>
-      <p className="mb-2">{statusText}</p>
+      <p className="mb-2 fs-5 fw-bold" role="status">
+        {statusText}
+      </p>
       <BalanceAndPayout
         balance={state.balance}
         currentBet={state.currentBet}

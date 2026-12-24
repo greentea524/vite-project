@@ -5,7 +5,12 @@ import ProjectLinks from "./ProjectLinks";
 
 function Square(props) {
   return (
-    <button type="button" className="square" onClick={props.onClick}>
+    <button
+      type="button"
+      className="square"
+      onClick={props.onClick}
+      aria-label={props.label}
+    >
       {props.value}
     </button>
   );
@@ -17,6 +22,9 @@ class Board extends React.Component {
       <Square
         key={i}
         value={this.props.squares[i]}
+        label={`Row ${Math.floor(i / 3) + 1}, column ${(i % 3) + 1}, ${
+          this.props.squares[i] || "empty"
+        }`}
         onClick={() => this.props.onClick(i)}
       />
     );
@@ -109,6 +117,8 @@ export default class Game extends React.Component {
     let status;
     if (winner) {
       status = "Winner: " + winner;
+    } else if (current.squares.every(Boolean)) {
+      status = "It's a draw";
     } else {
       status = "Next player: " + (this.state.xIsNext ? "X" : "O");
     }
@@ -116,19 +126,24 @@ export default class Game extends React.Component {
     return (
       <>
         <div className="game">
-          <button type="button" onClick={() => this.resetGame()}>
-            Reset Game
-          </button>
-          <div>X Wins: {this.state.xWins}</div>
-          <div>O Wins: {this.state.oWins}</div>
+          <h3 className="mb-0">TicTacToe</h3>
+          <div className="game-score">
+            <span>X Wins: {this.state.xWins}</span>
+            <span>O Wins: {this.state.oWins}</span>
+          </div>
+          <div className="game-status" role="status">
+            {status}
+          </div>
           <div className="game-board">
             <Board
               squares={current.squares}
               onClick={(i) => this.handleClick(i)}
             />
           </div>
+          <button type="button" onClick={() => this.resetGame()}>
+            Reset Game
+          </button>
           <div className="game-info">
-            <div>{status}</div>
             <ol>{moves}</ol>
           </div>
         </div>

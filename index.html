@@ -8,6 +8,17 @@
     <!-- Self-hosted retro Windows theme (see public/themes/); default must
          match the initial theme in src/App.jsx, which swaps this link's href -->
     <link rel="stylesheet" id="theme-css" href="themes/xp/XP.css" />
+    <!-- Apply a remembered theme before first paint; App.jsx saves it -->
+    <script>
+      try {
+        var file = { "98.css": "98/98.css", "7.css": "7/7.css" }[
+          localStorage.getItem("theme")
+        ];
+        if (file) {
+          document.getElementById("theme-css").href = "themes/" + file;
+        }
+      } catch (e) {}
+    </script>
 
     <title>greentea524 — React sandbox, tools & mini-games</title>
   </head>

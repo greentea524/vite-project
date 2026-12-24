@@ -142,30 +142,62 @@ const WEB_GAMES = [
   },
 ];
 
+// The open tab, and the game or tool open inside it, live in the URL hash
+// (#games/sudoku) so that refresh keeps your place, the browser's Back button
+// steps out of a game, and any view can be linked to. The hash rather than the
+// path because GitHub Pages has no rewrite rule to serve deep paths.
+const TAB_ITEMS = {
+  home: [],
+  projects: [],
+  utilities: ["fuelcalculator", "rubikscube"],
+  games: LOCAL_GAMES.map((game) => game.key),
+};
+
+function readRoute() {
+  const [tab, item] = window.location.hash.slice(1).split("/");
+  if (!Object.hasOwn(TAB_ITEMS, tab)) return { activeKey: "home", item: null };
+  return { activeKey: tab, item: TAB_ITEMS[tab].includes(item) ? item : null };
+}
+
 class ReactTabHeader extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      activeKey: "home",
-      selectedGame: null,
-      selectedUtility: null,
-    };
+    this.state = readRoute();
+    this.backButtonRef = React.createRef();
   }
 
+  componentDidMount() {
+    window.addEventListener("hashchange", this.syncRoute);
+  }
+
+  componentDidUpdate(_prevProps, prevState) {
+    // The card that was clicked is gone now; without this, keyboard and
+    // screen-reader users are dropped back at the top of the document.
+    if (this.state.item && this.state.item !== prevState.item) {
+      window.scrollTo(0, 0);
+      this.backButtonRef.current?.focus({ preventScroll: true });
+    }
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener("hashchange", this.syncRoute);
+  }
+
+  syncRoute = () => {
+    this.setState(readRoute());
+  };
+
+  // Also fires for the tab that is already open, which returns it to its list
   handleTabSelect = (key) => {
-    this.setState({ activeKey: key });
+    window.location.hash = key;
   };
 
-  selectGame = (key) => {
-    this.setState({ selectedGame: key });
-  };
-
-  clearSelectedGame = () => {
-    this.setState({ selectedGame: null });
+  openItem = (tab, key) => {
+    window.location.hash = `${tab}/${key}`;
   };
 
   renderActiveGame() {
-    switch (this.state.selectedGame) {
+    switch (this.state.item) {
       case "tictactoe":
         return <TicTacToe />;
       case "minesweeper":
@@ -182,8 +214,8 @@ class ReactTabHeader extends Component {
   renderProjectSection(title, projects) {
     return (
       <div className="games-section">
-        <h6 className="games-section-title">{title}</h6>
-        <div className="games-grid">
+        <h2 className="games-section-title">{title}</h2>
+        <div className="games-grid games-grid--projects">
           {projects.map((project) => (
             <div
               className={`game-card${project.featured ? " game-card--featured" : ""}`}
@@ -289,21 +321,22 @@ class ReactTabHeader extends Component {
             </div>
           </Tab>
           <Tab eventKey="utilities" title="Utilities">
-            {this.state.selectedUtility ? (
+            {this.state.item ? (
               <div className="games-layout">
                 <button
                   type="button"
                   className="games-back-btn"
-                  onClick={() => this.setState({ selectedUtility: null })}
+                  ref={this.backButtonRef}
+                  onClick={() => this.handleTabSelect("utilities")}
                 >
                   <i className="fa fa-arrow-left" aria-hidden="true"></i> Back
                   to utilities
                 </button>
                 <div className="d-flex justify-content-center">
-                  {this.state.selectedUtility === "fuelcalculator" && (
+                  {this.state.item === "fuelcalculator" && (
                     <FuelCalculator />
                   )}
-                  {this.state.selectedUtility === "rubikscube" && (
+                  {this.state.item === "rubikscube" && (
                     <RubiksCubeSolver />
                   )}
                 </div>
@@ -311,14 +344,14 @@ class ReactTabHeader extends Component {
             ) : (
               <div className="games-layout">
                 <div className="games-section">
-                  <h6 className="games-section-title">Tools</h6>
+                  <h2 className="games-section-title">Tools</h2>
                   <div className="games-grid">
                     <div className="game-card">
                       <button
                         type="button"
                         className="game-link"
                         onClick={() =>
-                          this.setState({ selectedUtility: "fuelcalculator" })
+                          this.openItem("utilities", "fuelcalculator")
                         }
                         aria-label="Open Fuel Calculator"
                       >
@@ -341,7 +374,7 @@ class ReactTabHeader extends Component {
                         type="button"
                         className="game-link"
                         onClick={() =>
-                          this.setState({ selectedUtility: "rubikscube" })
+                          this.openItem("utilities", "rubikscube")
                         }
                         aria-label="Open Rubik's Cube Solver"
                       >
@@ -360,7 +393,7 @@ class ReactTabHeader extends Component {
                 </div>
 
                 <div className="games-section">
-                  <h6 className="games-section-title">Demos</h6>
+                  <h2 className="games-section-title">Demos</h2>
                   <div className="games-grid">
                     <div className="game-card">
                       <a
@@ -554,13 +587,14 @@ class ReactTabHeader extends Component {
               </div>
             )}
           </Tab>
-          <Tab eventKey="othergames" title="Games">
-            {this.state.selectedGame ? (
+          <Tab eventKey="games" title="Games">
+            {this.state.item ? (
               <div className="games-layout">
                 <button
                   type="button"
                   className="games-back-btn"
-                  onClick={this.clearSelectedGame}
+                  ref={this.backButtonRef}
+                  onClick={() => this.handleTabSelect("games")}
                 >
                   <i className="fa fa-arrow-left" aria-hidden="true"></i> Back
                   to games
@@ -572,14 +606,14 @@ class ReactTabHeader extends Component {
             ) : (
               <div className="games-layout">
                 <div className="games-section">
-                  <h6 className="games-section-title">Mini Games</h6>
+                  <h2 className="games-section-title">Mini Games</h2>
                   <div className="games-grid">
                     {LOCAL_GAMES.map((game) => (
                       <div className="game-card" key={game.key}>
                         <button
                           type="button"
                           className="game-link"
-                          onClick={() => this.selectGame(game.key)}
+                          onClick={() => this.openItem("games", game.key)}
                           aria-label={`Play ${game.title}`}
                         >
                           <span className="game-link-title-row">
@@ -600,7 +634,7 @@ class ReactTabHeader extends Component {
                 </div>
 
                 <div className="games-section">
-                  <h6 className="games-section-title">Web Games</h6>
+                  <h2 className="games-section-title">Web Games</h2>
                   <div className="games-grid">
                     {WEB_GAMES.map((game) => (
                       <div className="game-card" key={game.title}>
