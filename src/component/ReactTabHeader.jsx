@@ -135,6 +135,12 @@ const WEB_GAMES = [
     description: "Shed all 13 cards first in this classic climbing card game.",
   },
   {
+    title: "Treasure Hunt",
+    href: `${import.meta.env.BASE_URL}treasure/`,
+    description:
+      "Collect rings in 3D while dodging bombs and ghosts. Needs a keyboard and mouse, or a gamepad.",
+  },
+  {
     title: "Lantern Keeper",
     href: "https://greentea524.github.io/games/lantern-keeper/",
     description:
