@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import "./sudoku.css";
 
 const SIZE = 9;
@@ -195,6 +201,9 @@ function Sudoku() {
   const [game, setGame] = useState(() => createGame("medium"));
   const { cells } = game;
   const [selected, setSelected] = useState(null);
+  const [hintMessage, setHintMessage] = useState("");
+  const boardRef = useRef(null);
+  const newGameRef = useRef(null);
 
   const conflicts = useMemo(() => findConflicts(cells), [cells]);
   const completed = useMemo(() => findCompletedCells(cells), [cells]);
@@ -205,7 +214,21 @@ function Sudoku() {
   );
   const hasWon = isComplete && conflicts.size === 0;
 
+  // Winning disables the pad and Hint buttons; keep focus if it was on one
+  useEffect(() => {
+    if (!hasWon) return;
+    const active = document.activeElement;
+    if (active === document.body || active.disabled) newGameRef.current.focus();
+  }, [hasWon]);
+
+  let statusText = hintMessage;
+  if (conflicts.size > 0) {
+    statusText =
+      "Marked cells (!) repeat a number in the same row, column or box.";
+  }
+
   const setCellValue = useCallback((index, value) => {
+    setHintMessage("");
     setGame((prev) => {
       if (prev.cells[index].given) return prev;
       if (prev.cells[index].value === value) return prev;
@@ -243,6 +266,24 @@ function Sudoku() {
     setSelected(index);
   };
 
+  // One tab stop for the board, arrow keys within it
+  const handleBoardKeyDown = (event) => {
+    const step = {
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+    }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const from = selected ?? 0;
+    const clamp = (n) => Math.min(SIZE - 1, Math.max(0, n));
+    const row = clamp(Math.floor(from / SIZE) + step[0]);
+    const col = clamp((from % SIZE) + step[1]);
+    // Focusing a cell selects it
+    boardRef.current.querySelectorAll(".sudoku-cell")[row * SIZE + col].focus();
+  };
+
   const handlePadInput = (value) => {
     if (selected === null || hasWon) return;
     setCellValue(selected, value);
@@ -251,6 +292,7 @@ function Sudoku() {
   const startNewGame = useCallback((level) => {
     setGame(createGame(level));
     setSelected(null);
+    setHintMessage("");
   }, []);
 
   const handleNewGame = () => {
@@ -259,22 +301,21 @@ function Sudoku() {
 
   // Fill one randomly chosen empty-or-incorrect cell with its solution value.
   const handleHint = () => {
-    setGame((prev) => {
-      const candidates = [];
-      for (let i = 0; i < prev.cells.length; i++) {
-        if (
-          !prev.cells[i].given &&
-          prev.cells[i].value !== String(prev.solution[i])
-        ) {
-          candidates.push(i);
-        }
+    const { solution } = game;
+    const candidates = [];
+    for (let i = 0; i < cells.length; i++) {
+      if (!cells[i].given && cells[i].value !== String(solution[i])) {
+        candidates.push(i);
       }
-      if (candidates.length === 0) return prev;
-      const index = candidates[Math.floor(Math.random() * candidates.length)];
-      const next = prev.cells.slice();
-      next[index] = { ...next[index], value: String(prev.solution[index]) };
-      return { ...prev, cells: next };
-    });
+    }
+    if (candidates.length === 0) return;
+    const index = candidates[Math.floor(Math.random() * candidates.length)];
+    setCellValue(index, String(solution[index]));
+    setHintMessage(
+      `Hint: row ${Math.floor(index / SIZE) + 1}, column ${
+        (index % SIZE) + 1
+      } is ${solution[index]}.`
+    );
   };
 
   const handleDifficultyChange = (event) => {
@@ -288,10 +329,11 @@ function Sudoku() {
 
   return (
     <div className="sudoku">
-      <h3 className="sudoku-title">Sudoku</h3>
+      <h1 className="h3 sudoku-title">Sudoku</h1>
       <p className="sudoku-instructions">
         Pick a cell, then type 1–9 or use the number pad. Backspace or ⌫
-        clears it.
+        clears it, and the arrow keys move between cells. Changing the
+        difficulty starts a new game.
       </p>
 
       <div className="sudoku-difficulty">
@@ -307,43 +349,76 @@ function Sudoku() {
         </select>
       </div>
 
-      <div className="sudoku-board" role="grid" aria-label="Sudoku board">
-        {cells.map((cell, index) => {
-          const row = Math.floor(index / SIZE);
-          const col = index % SIZE;
-          const classNames = [
-            "sudoku-cell",
-            `box-${boxIndex(row, col)}`,
-            cell.given ? "given" : "",
-            selected === index ? "selected" : "",
-            completed.has(index) && !conflicts.has(index) ? "correct" : "",
-            conflicts.has(index) ? "conflict" : "",
-            col % BOX === 0 ? "box-left" : "",
-            row % BOX === 0 ? "box-top" : "",
-            col === SIZE - 1 ? "board-right" : "",
-            row === SIZE - 1 ? "board-bottom" : "",
-          ]
-            .filter(Boolean)
-            .join(" ");
+      <div
+        className="sudoku-board"
+        role="grid"
+        aria-label="Sudoku board"
+        ref={boardRef}
+        onKeyDown={handleBoardKeyDown}
+      >
+        {Array.from({ length: SIZE }, (_, row) => (
+          <div className="sudoku-row" role="row" key={row}>
+            {cells.slice(row * SIZE, (row + 1) * SIZE).map((cell, col) => {
+              const index = row * SIZE + col;
+              const inConflict = conflicts.has(index);
+              const classNames = [
+                "sudoku-cell",
+                `box-${boxIndex(row, col)}`,
+                cell.given ? "given" : "",
+                selected === index ? "selected" : "",
+                completed.has(index) && !inConflict ? "correct" : "",
+                inConflict ? "conflict" : "",
+                col % BOX === 0 ? "box-left" : "",
+                row % BOX === 0 ? "box-top" : "",
+                col === SIZE - 1 ? "board-right" : "",
+                row === SIZE - 1 ? "board-bottom" : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
+              const label = [
+                `Row ${row + 1}, column ${col + 1}`,
+                cell.value ? `value ${cell.value}` : "empty",
+                cell.given ? "given" : "",
+                inConflict ? "conflicts with another cell" : "",
+              ]
+                .filter(Boolean)
+                .join(", ");
 
-          return (
-            <button
-              type="button"
-              key={index}
-              className={classNames}
-              onClick={() => handleCellClick(index)}
-              disabled={hasWon}
-              aria-label={`Row ${row + 1}, column ${col + 1}${
-                cell.value ? `, value ${cell.value}` : ", empty"
-              }`}
-            >
-              {cell.value}
-            </button>
-          );
-        })}
+              return (
+                <div
+                  className="sudoku-gridcell"
+                  role="gridcell"
+                  aria-selected={selected === index}
+                  key={index}
+                >
+                  <button
+                    type="button"
+                    className={classNames}
+                    onClick={() => handleCellClick(index)}
+                    onFocus={() => setSelected(index)}
+                    tabIndex={index === (selected ?? 0) ? 0 : -1}
+                    aria-label={label}
+                  >
+                    {cell.value}
+                    {inConflict && (
+                      <span className="sudoku-conflict-mark" aria-hidden="true">
+                        !
+                      </span>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ))}
       </div>
 
-      <div className="sudoku-pad" aria-label="Number pad">
+      {/* Always present, so that screen readers notice what appears in it */}
+      <div className="sudoku-status" role="status">
+        {hasWon ? <div className="sudoku-win">🎉 You Win! 🎉</div> : statusText}
+      </div>
+
+      <div className="sudoku-pad" role="group" aria-label="Number pad">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
           <button
             type="button"
@@ -366,12 +441,6 @@ function Sudoku() {
         </button>
       </div>
 
-      {hasWon && (
-        <div className="sudoku-win" role="status">
-          🎉 You Win! 🎉
-        </div>
-      )}
-
       <div className="sudoku-actions">
         <button
           type="button"
@@ -384,6 +453,7 @@ function Sudoku() {
         <button
           type="button"
           className="sudoku-new-game"
+          ref={newGameRef}
           onClick={handleNewGame}
         >
           New Game

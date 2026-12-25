@@ -130,7 +130,7 @@ const FuelCalculator = () => {
     <div className="container mt-4">
       <div className="modern-calculator-card">
         <div className="fuel-calculator-header">
-          <h2>Fuel Calculator</h2>
+          <h1>Fuel Calculator</h1>
           <p className="fuel-calculator-intro">
             Estimate trip fuel consumption and cost with metric or imperial units.
           </p>

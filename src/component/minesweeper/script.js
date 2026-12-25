@@ -7,6 +7,8 @@ import {
   checkLose,
   positionMatch,
   markedTilesCount,
+  moveCursor,
+  tileLabel,
 } from "./minesweeper.js";
 
 const BOARD_SIZE = 10;
@@ -18,6 +20,8 @@ let score = 0;
 let scoreAdded = false;
 let flagMode = false;
 let nextRound = null;
+// The one tile Tab stops at; arrow keys move it
+let cursor = { x: 0, y: 0 };
 
 export function newGame() {
   clearTimeout(nextRound);
@@ -39,17 +43,33 @@ export function newGame() {
 }
 
 function renderBoard() {
-  document.querySelector(".board").innerHTML = "";
+  const boardElement = document.querySelector(".board");
+  // Every tile is rebuilt, so keyboard focus has to be put back
+  const hadFocus = boardElement.contains(document.activeElement);
+  boardElement.innerHTML = "";
 
   if (board) {
     checkGameEnd();
 
-    getTileElements().forEach((element) => {
-      document.querySelector(".board").append(element);
+    board.forEach((row) => {
+      const rowElement = document.createElement("div");
+      rowElement.className = "board-row";
+      rowElement.setAttribute("role", "row");
+      rowElement.append(...row.map(tileToElement));
+      boardElement.append(rowElement);
     });
+    if (hadFocus) focusCursor({ preventScroll: true });
 
     listMinesLeft();
   }
+}
+
+function tileAt({ x, y }) {
+  return document.querySelector(`.board [data-x="${x}"][data-y="${y}"]`);
+}
+
+function focusCursor(options) {
+  tileAt(cursor).focus(options);
 }
 
 export function setListeners() {
@@ -68,13 +88,14 @@ export function setListeners() {
   flagButton.addEventListener("click", () => setFlagMode(!flagMode), options);
 
   const play = (e, action) => {
-    // nextRound is pending once a round is decided: ignore clicks until then
+    // nextRound is pending once a round is decided: ignore input until then
     if (nextRound || !e.target.matches("[data-status]")) return;
 
-    board = action(board, {
+    cursor = {
       x: parseInt(e.target.dataset.x),
       y: parseInt(e.target.dataset.y),
-    });
+    };
+    board = action(board, cursor);
     renderBoard();
   };
 
@@ -89,6 +110,28 @@ export function setListeners() {
     (e) => {
       e.preventDefault();
       play(e, markTile);
+    },
+    options,
+  );
+
+  boardElement.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const next = moveCursor(cursor, e.key, BOARD_SIZE);
+      if (next) {
+        tileAt(cursor).tabIndex = -1;
+        cursor = next;
+        tileAt(cursor).tabIndex = 0;
+        focusCursor();
+      } else if (e.key === "Enter" || e.key === " ") {
+        play(e, flagMode ? markTile : revealTile);
+      } else if (e.key.toLowerCase() === "f") {
+        play(e, markTile);
+      } else {
+        return;
+      }
+      e.preventDefault();
     },
     options,
   );
@@ -116,17 +159,14 @@ function displayMinesLeft() {
     "Mines Left: <span data-mine-count></span>";
 }
 
-function getTileElements() {
-  return board.flatMap((row) => {
-    return row.map(tileToElement);
-  });
-}
-
 function tileToElement(tile) {
   const element = document.createElement("div");
   element.dataset.status = tile.status;
   element.dataset.x = tile.x;
   element.dataset.y = tile.y;
+  element.setAttribute("role", "gridcell");
+  element.setAttribute("aria-label", tileLabel(tile));
+  element.tabIndex = positionMatch(tile, cursor) ? 0 : -1;
   element.textContent =
     tile.status === TILE_STATUSES.MARKED
       ? "🚩"
@@ -138,9 +178,12 @@ function tileToElement(tile) {
 
 function listMinesLeft() {
   let minesLeftText = document.querySelector("[data-mine-count]");
-  if (minesLeftText !== null) {
-    minesLeftText.innerHTML =
-      NUMBER_OF_MINES + difficulty - markedTilesCount(board);
+  const minesLeft = String(
+    NUMBER_OF_MINES + difficulty - markedTilesCount(board),
+  );
+  // It sits in a live region: rewriting the same number would announce it again
+  if (minesLeftText !== null && minesLeftText.textContent !== minesLeft) {
+    minesLeftText.textContent = minesLeft;
   }
 }
 

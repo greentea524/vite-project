@@ -159,6 +159,26 @@ const TAB_ITEMS = {
   games: LOCAL_GAMES.map((game) => game.key),
 };
 
+const TAB_TITLES = {
+  projects: "Projects",
+  utilities: "Utilities",
+  games: "Games",
+};
+
+const ITEM_TITLES = {
+  fuelcalculator: "Fuel Calculator",
+  rubikscube: "Rubik's Cube Solver",
+  ...Object.fromEntries(LOCAL_GAMES.map((game) => [game.key, game.title])),
+};
+
+// Home keeps the title index.html ships with
+const HOME_TITLE = document.title;
+
+function titleFor({ activeKey, item }) {
+  const name = ITEM_TITLES[item] ?? TAB_TITLES[activeKey];
+  return name ? `${name} — greentea524` : HOME_TITLE;
+}
+
 function readRoute() {
   const [tab, item] = window.location.hash.slice(1).split("/");
   if (!Object.hasOwn(TAB_ITEMS, tab)) return { activeKey: "home", item: null };
@@ -173,10 +193,12 @@ class ReactTabHeader extends Component {
   }
 
   componentDidMount() {
+    document.title = titleFor(this.state);
     window.addEventListener("hashchange", this.syncRoute);
   }
 
   componentDidUpdate(_prevProps, prevState) {
+    document.title = titleFor(this.state);
     // The card that was clicked is gone now; without this, keyboard and
     // screen-reader users are dropped back at the top of the document.
     if (this.state.item && this.state.item !== prevState.item) {
@@ -322,6 +344,7 @@ class ReactTabHeader extends Component {
           </Tab> */}
           <Tab eventKey="projects" title="Projects">
             <div className="games-layout">
+              <h1 className="visually-hidden">Projects</h1>
               {this.renderProjectSection("Applications", APPLICATIONS)}
               {this.renderProjectSection("APIs & Services", SERVICES)}
             </div>
@@ -349,6 +372,7 @@ class ReactTabHeader extends Component {
               </div>
             ) : (
               <div className="games-layout">
+                <h1 className="visually-hidden">Utilities</h1>
                 <div className="games-section">
                   <h2 className="games-section-title">Tools</h2>
                   <div className="games-grid">
@@ -611,6 +635,7 @@ class ReactTabHeader extends Component {
               </div>
             ) : (
               <div className="games-layout">
+                <h1 className="visually-hidden">Games</h1>
                 <div className="games-section">
                   <h2 className="games-section-title">Mini Games</h2>
                   <div className="games-grid">

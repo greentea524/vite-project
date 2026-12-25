@@ -136,7 +136,7 @@ function SoloGame({ onExit }) {
 
   return (
     <div className="big2-table-page">
-      {paused && state.winner === null && !showInstructions && !showStats && (
+      {paused && state.winner === null && (
         <PauseOverlay onResume={() => setPaused(false)}>
           <div className="big2-house-rules-options">
             <label>

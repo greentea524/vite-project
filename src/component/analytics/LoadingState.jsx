@@ -34,7 +34,7 @@ function LoadingState() {
           hear "loading" once, not once per skeleton block. */}
       <div className="viz-panel viz-loading-head" role="status">
         <div>
-          <h4 className="viz-title">GitHub Activity</h4>
+          <h2 className="viz-title">GitHub Activity</h2>
           <p className="viz-copy">Loading a year of contributions…</p>
         </div>
         <picture>

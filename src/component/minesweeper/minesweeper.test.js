@@ -8,6 +8,8 @@ import {
   markedTilesCount,
   positionMatch,
   revealTile,
+  moveCursor,
+  tileLabel,
 } from "./minesweeper.js";
 
 describe("createBoard", () => {
@@ -154,5 +156,38 @@ describe("checkWin / checkLose", () => {
 
     expect(checkLose(board)).toBe(false);
     expect(checkLose(revealTile(board, { x: 0, y: 0 }))).toBe(true);
+  });
+});
+
+describe("keyboard and screen reader support", () => {
+  it("moves with the arrow keys and stops at the edges", () => {
+    expect(moveCursor({ x: 1, y: 1 }, "ArrowUp", 3)).toEqual({ x: 0, y: 1 });
+    expect(moveCursor({ x: 1, y: 1 }, "ArrowDown", 3)).toEqual({ x: 2, y: 1 });
+    expect(moveCursor({ x: 1, y: 1 }, "ArrowLeft", 3)).toEqual({ x: 1, y: 0 });
+    expect(moveCursor({ x: 1, y: 1 }, "ArrowRight", 3)).toEqual({ x: 1, y: 2 });
+    expect(moveCursor({ x: 0, y: 0 }, "ArrowUp", 3)).toEqual({ x: 0, y: 0 });
+    expect(moveCursor({ x: 2, y: 2 }, "ArrowRight", 3)).toEqual({ x: 2, y: 2 });
+  });
+
+  it("jumps along the row with Home and End, and ignores other keys", () => {
+    expect(moveCursor({ x: 1, y: 1 }, "Home", 3)).toEqual({ x: 1, y: 0 });
+    expect(moveCursor({ x: 1, y: 1 }, "End", 3)).toEqual({ x: 1, y: 2 });
+    expect(moveCursor({ x: 1, y: 1 }, "a", 3)).toBeNull();
+  });
+
+  it("describes a tile without giving away a hidden mine", () => {
+    const at = (tile) => tileLabel({ x: 0, y: 2, ...tile });
+    expect(at({ status: "hidden", mine: true })).toBe("Row 1, column 3, hidden");
+    expect(at({ status: "marked" })).toBe("Row 1, column 3, flagged");
+    expect(at({ status: "mine" })).toBe("Row 1, column 3, mine");
+    expect(at({ status: "number", adjacentMinesCount: 0 })).toBe(
+      "Row 1, column 3, no nearby mines",
+    );
+    expect(at({ status: "number", adjacentMinesCount: 1 })).toBe(
+      "Row 1, column 3, 1 nearby mine",
+    );
+    expect(at({ status: "number", adjacentMinesCount: 2 })).toBe(
+      "Row 1, column 3, 2 nearby mines",
+    );
   });
 });

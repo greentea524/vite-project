@@ -298,7 +298,7 @@ function ActivityDashboard() {
     <div className="viz-dashboard">
       <header className="viz-panel viz-header">
         <div>
-          <h4 className="viz-title">GitHub Activity</h4>
+          <h2 className="viz-title">GitHub Activity</h2>
           <p className="viz-copy">
             Every commit, pull request, issue and review by{" "}
             <a
@@ -429,9 +429,10 @@ function ActivityDashboard() {
       ) : null}
 
       <section className="viz-panel">
-        <h5 className="viz-panel-title">Weekly volume</h5>
+        <h3 className="viz-panel-title">Weekly volume</h3>
         <p className="viz-panel-copy">
-          Drag across the chart to select a range; click once to clear it.
+          Drag across the chart to select a range, or use the date fields above;
+          click once to clear it.
         </p>
         <TimelineChart
           bins={weekBins}
@@ -446,9 +447,10 @@ function ActivityDashboard() {
       <section className="viz-panel">
         <div className="viz-panel-head">
           <div>
-            <h5 className="viz-panel-title">Calendar</h5>
+            <h3 className="viz-panel-title">Calendar</h3>
             <p className="viz-panel-copy">
-              Click a day to pin the dashboard to it.
+              Click a day to pin the dashboard to it, or set both date fields
+              above to that day.
             </p>
           </div>
           <div className="viz-legend" aria-hidden="true">
@@ -484,9 +486,9 @@ function ActivityDashboard() {
       </section>
 
       <section className="viz-panel">
-        <h5 className="viz-panel-title">By weekday</h5>
+        <h3 className="viz-panel-title">By weekday</h3>
         <p className="viz-panel-copy">
-          Totals within the selected range. Click a bar to filter.
+          Totals within the selected range. Select a bar to filter.
         </p>
         <WeekdayChart
           rows={weekdayRows}
@@ -500,7 +502,7 @@ function ActivityDashboard() {
       <section className="viz-panel">
         <div className="viz-panel-head">
           <div>
-            <h5 className="viz-panel-title">Days in view</h5>
+            <h3 className="viz-panel-title">Days in view</h3>
             <p className="viz-panel-copy">
               Every number on this screen, one row per day.
             </p>

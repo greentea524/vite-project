@@ -710,6 +710,7 @@ function Platformer() {
                 <button 
                   type="button"
                   className="plat-carousel-nav" 
+                  aria-label="Previous world"
                   onClick={() => setPreviewWorld(Math.max(0, previewWorld - 1))}
                   disabled={previewWorld === 0}
                 >
@@ -756,6 +757,7 @@ function Platformer() {
                 <button 
                   type="button"
                   className="plat-carousel-nav" 
+                  aria-label="Next world"
                   onClick={() => setPreviewWorld(Math.min(WORLD_PREVIEWS.length - 1, previewWorld + 1))}
                   disabled={previewWorld === WORLD_PREVIEWS.length - 1}
                 >
@@ -769,16 +771,23 @@ function Platformer() {
                 <button 
                   type="button" 
                   className="plat-carousel-nav"
+                  aria-label="Previous character"
                   onClick={() => pickAvatar((avatar - 1 + AVATAR_SHEETS.length) % AVATAR_SHEETS.length)}
                 >
                   ◀
                 </button>
-                <div className="plat-hero-sprite" title={AVATAR_NAMES[avatar]}>
+                <div
+                  className="plat-hero-sprite"
+                  role="img"
+                  aria-label={AVATAR_NAMES[avatar]}
+                  title={AVATAR_NAMES[avatar]}
+                >
                   <SpriteIcon sheet={AVATAR_SHEETS[avatar]} frames={8} size={48} />
                 </div>
                 <button 
                   type="button" 
                   className="plat-carousel-nav"
+                  aria-label="Next character"
                   onClick={() => pickAvatar((avatar + 1) % AVATAR_SHEETS.length)}
                 >
                   ▶
@@ -1044,16 +1053,23 @@ function Platformer() {
                   <button 
                     type="button" 
                     className="plat-carousel-nav"
+                    aria-label="Previous character"
                     onClick={() => cycleAvatar(-1)}
                   >
                     ◀
                   </button>
-                  <div className="plat-hero-sprite" title={AVATAR_NAMES[avatar] ?? AVATAR_NAMES[0]}>
+                  <div
+                    className="plat-hero-sprite"
+                    role="img"
+                    aria-label={AVATAR_NAMES[avatar] ?? AVATAR_NAMES[0]}
+                    title={AVATAR_NAMES[avatar] ?? AVATAR_NAMES[0]}
+                  >
                     <SpriteIcon sheet={AVATAR_SHEETS[avatar] ?? AVATAR_SHEETS[0]} frames={8} size={48} />
                   </div>
                   <button 
                     type="button" 
                     className="plat-carousel-nav"
+                    aria-label="Next character"
                     onClick={() => cycleAvatar(1)}
                   >
                     ▶

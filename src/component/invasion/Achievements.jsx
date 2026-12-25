@@ -1,5 +1,6 @@
 import React from "react";
 import { ACHIEVEMENTS } from "./achievements.js";
+import { FocusPanel } from "../common/FocusPanel.jsx";
 import styles from "./AlienInvasion.module.css";
 
 // Achievements panel (#94), opened from the main menu — the invasion
@@ -9,8 +10,8 @@ export function AchievementsPanel({ stats, unlocked, onClose }) {
   const count = ACHIEVEMENTS.filter((a) => unlocked[a.id]).length;
 
   return (
-    <div className={styles.achPanel}>
-      <h3>Achievements</h3>
+    <FocusPanel className={styles.achPanel} label="Achievements" onEscape={onClose}>
+      <h2>Achievements</h2>
       <div className={styles.achCount}>
         {count} / {ACHIEVEMENTS.length} unlocked
       </div>
@@ -52,6 +53,6 @@ export function AchievementsPanel({ stats, unlocked, onClose }) {
       <button type="button" className={styles.stickyCloseBtn} onClick={onClose}>
         Close
       </button>
-    </div>
+    </FocusPanel>
   );
 }

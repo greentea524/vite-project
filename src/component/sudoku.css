@@ -32,7 +32,15 @@
   background: #1f2937;
 }
 
+/* Row and cell wrappers exist for screen readers; the buttons still lay out in
+   .sudoku-board's grid */
+.sudoku-row,
+.sudoku-gridcell {
+  display: contents;
+}
+
 .sudoku-cell {
+  position: relative;
   width: 100%;
   height: 100%;
   /* Override Windows theme button defaults (min-width/padding) that would
@@ -91,17 +99,32 @@
 }
 
 .sudoku-cell.conflict {
-  background: #ef4444;
+  /* 4.83:1 under white; #ef4444 was 3.76:1 */
+  background: #dc2626;
   color: #fff;
+}
+
+/* So that a conflict is not signalled by red alone */
+.sudoku-conflict-mark {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Keeps its line when empty so the pad does not jump under a tap */
+.sudoku-status {
+  min-height: 1.5rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .sudoku-cell:focus {
   outline: 3px solid #2563eb;
   outline-offset: -3px;
-}
-
-.sudoku-cell:disabled {
-  cursor: default;
 }
 
 .sudoku-difficulty {
@@ -144,12 +167,18 @@
   text-align: center;
   padding: 0.5rem 1.25rem;
   border-radius: 0.75rem;
-  background: linear-gradient(90deg, #ff6b6b, #feca57, #1dd1a1, #54a0ff, #5f27cd);
+  background: linear-gradient(90deg, #b91c1c, #80540a, #0b6e4f, #1d4ed8, #5f27cd);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   animation: sudoku-celebrate 2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sudoku-win {
+    animation: none;
+  }
 }
 
 @keyframes sudoku-celebrate {

@@ -1,4 +1,4 @@
-import React, { useMemo, useReducer, useRef } from "react";
+import React, { useEffect, useMemo, useReducer, useRef } from "react";
 
 const STARTING_BALANCE = 1000;
 const MAX_SCORE = 21;
@@ -158,6 +158,7 @@ function BetControls({
   onBetInputChange,
   onPlaceBet,
   onClearBet,
+  placeBetRef,
 }) {
   return (
     <div className="d-flex gap-2 flex-wrap justify-content-center align-items-center mb-3">
@@ -175,7 +176,12 @@ function BetControls({
         style={{ width: 120 }}
         disabled={!canManageBet || currentBet > 0}
       />
-      <button type="button" onClick={onPlaceBet} disabled={!canPlaceBet}>
+      <button
+        type="button"
+        ref={placeBetRef}
+        onClick={onPlaceBet}
+        disabled={!canPlaceBet}
+      >
         Place Bet
       </button>
       <button type="button" onClick={onClearBet} disabled={!canClearBet}>
@@ -198,23 +204,23 @@ function MatchupPanel({
   return (
     <div className="d-flex gap-4 flex-wrap justify-content-center mb-3">
       <div className="text-center">
-        <h5>Player</h5>
+        <h2 className="h5">Player</h2>
         <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>
           Total: {playerTotal}
         </div>
         <div>Rolls: {playerRolls.length}</div>
-        <div style={{ fontSize: "3.1rem", lineHeight: 1.1 }}>
+        <div style={{ fontSize: "3.1rem", lineHeight: 1.1 }} aria-hidden="true">
           {getDieFace(playerDisplayDice[0] ?? latestPlayerRoll?.dice?.[0])}{" "}
           {getDieFace(playerDisplayDice[1] ?? latestPlayerRoll?.dice?.[1])}
         </div>
       </div>
       <div className="text-center">
-        <h5>Dealer</h5>
+        <h2 className="h5">Dealer</h2>
         <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>
           Total: {dealerTotal}
         </div>
         <div>Rolls: {dealerRolls.length}</div>
-        <div style={{ fontSize: "3.1rem", lineHeight: 1.1 }}>
+        <div style={{ fontSize: "3.1rem", lineHeight: 1.1 }} aria-hidden="true">
           {getDieFace(dealerDisplayDice[0] ?? latestDealerRoll?.dice?.[0])}{" "}
           {getDieFace(dealerDisplayDice[1] ?? latestDealerRoll?.dice?.[1])}
         </div>
@@ -226,7 +232,7 @@ function MatchupPanel({
 function RollHistory({ title, rolls }) {
   return (
     <div className="mb-3">
-      <h6>{title}</h6>
+      <h2 className="h6">{title}</h2>
       {rolls.length === 0 ? (
         <div>No rolls yet.</div>
       ) : (
@@ -433,7 +439,9 @@ function DiceBlackjack() {
 
   const statusText = useMemo(() => {
     if (state.result) {
-      return state.result;
+      return state.phase === "finished" && state.dealerRolls.length > 0
+        ? `${state.result} You have ${state.playerTotal}, dealer has ${state.dealerTotal}.`
+        : `${state.result} You have ${state.playerTotal}.`;
     }
 
     if (state.phase === "player") {
@@ -451,7 +459,8 @@ function DiceBlackjack() {
         return "Player is rolling...";
       }
 
-      return "Player turn: Roll again or stand.";
+      const [die1, die2] = state.playerRolls[state.playerRolls.length - 1].dice;
+      return `You rolled ${die1} and ${die2}, total ${state.playerTotal}. Roll again or stand.`;
     }
 
     if (state.phase === "dealer") {
@@ -460,6 +469,23 @@ function DiceBlackjack() {
 
     return "Dealer turn complete.";
   }, [state]);
+
+  // Playing a round disables the very button that was just pressed, which drops
+  // keyboard focus back to the top of the page. Move it to the next step.
+  const placeBetRef = useRef(null);
+  const rollRef = useRef(null);
+  const newGameRef = useRef(null);
+  const lastFocusedRef = useRef(null);
+  useEffect(() => {
+    const last = lastFocusedRef.current;
+    if (!last || (last.isConnected && !last.disabled)) return;
+    const active = document.activeElement;
+    if (active !== document.body && active !== last) return;
+    [rollRef, placeBetRef, newGameRef]
+      .map((ref) => ref.current)
+      .find((button) => !button.disabled)
+      ?.focus();
+  });
 
   const handlePlayerRoll = async () => {
     if (!canPlayerRoll) {
@@ -570,8 +596,17 @@ function DiceBlackjack() {
   };
 
   return (
-    <div className="p-3" style={{ maxWidth: 760, width: "100%" }}>
-      <h3>Dice 21: Player vs Dealer</h3>
+    <div
+      className="p-3"
+      style={{ maxWidth: 760, width: "100%" }}
+      onFocus={(event) => {
+        lastFocusedRef.current = event.target;
+      }}
+      onBlur={(event) => {
+        if (!event.target.disabled) lastFocusedRef.current = null;
+      }}
+    >
+      <h1 className="h3">Dice 21: Player vs Dealer</h1>
       <p className="mb-2 fs-5 fw-bold" role="status">
         {statusText}
       </p>
@@ -594,6 +629,7 @@ function DiceBlackjack() {
         onBetInputChange={handleBetInputChange}
         onPlaceBet={handlePlaceBet}
         onClearBet={handleClearBet}
+        placeBetRef={placeBetRef}
       />
       <div className="d-flex gap-3 flex-wrap justify-content-center mb-3">
         <div style={{ fontWeight: 700 }}>Player Wins: {state.playerWins}</div>
@@ -612,17 +648,26 @@ function DiceBlackjack() {
       />
 
       <div className="d-flex gap-2 flex-wrap justify-content-center mb-3">
+        {/* aria-disabled while dice are rolling: the handlers already ignore
+            presses then, and really disabling would lose keyboard focus */}
         <button
           type="button"
+          ref={rollRef}
           onClick={handlePlayerRoll}
-          disabled={!canPlayerRoll}
+          disabled={!canPlayerRoll && !state.isPlayerRolling}
+          aria-disabled={state.isPlayerRolling}
         >
           Roll Dice
         </button>
-        <button type="button" onClick={handleStand} disabled={!canStand}>
+        <button
+          type="button"
+          onClick={handleStand}
+          disabled={!canStand && !state.isDealerRolling}
+          aria-disabled={state.isDealerRolling}
+        >
           Stand
         </button>
-        <button type="button" onClick={handleReset}>
+        <button type="button" ref={newGameRef} onClick={handleReset}>
           New Game
         </button>
       </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { getStats } from "./stats.js";
+import { ModalDialog } from "../common/ModalDialog.jsx";
 import "./big2.css";
 
 export function StatsOverlay({ onClose }) {
@@ -10,8 +11,12 @@ export function StatsOverlay({ onClose }) {
   }, []);
 
   return (
-    <div className="big2-results-overlay">
-      <div className="big2-results big2-stats">
+    <ModalDialog
+      className="big2-results-overlay"
+      panelClassName="big2-results big2-stats"
+      label="Player Statistics"
+      onClose={onClose}
+    >
         <h2 className="big2-results-title">Player Statistics</h2>
         <div className="big2-stats-content" style={{ textAlign: "center", margin: "2rem 0" }}>
           <p style={{ fontSize: "1.2rem", margin: "0.5rem 0" }}>
@@ -29,7 +34,6 @@ export function StatsOverlay({ onClose }) {
             Close
           </button>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }

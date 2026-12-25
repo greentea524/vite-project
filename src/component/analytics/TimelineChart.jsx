@@ -197,7 +197,7 @@ function TimelineChart({
         width={width}
         height={HEIGHT}
         role="img"
-        aria-label={`Weekly contributions from ${bounds.start} to ${bounds.end}. Drag across the chart to select a date range.`}
+        aria-label={`Weekly contributions from ${bounds.start} to ${bounds.end}. Use the From and To date fields to select a range.`}
       >
         <rect x="0" y="0" width={width} height={HEIGHT} fill={palette.surface} />
 

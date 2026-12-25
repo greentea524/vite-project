@@ -129,6 +129,40 @@ export function checkLose(board) {
   });
 }
 
+/** What a screen reader hears for a tile; positions count from 1. */
+export function tileLabel({ x, y, status, adjacentMinesCount }) {
+  const states = {
+    [TILE_STATUSES.HIDDEN]: "hidden",
+    [TILE_STATUSES.MARKED]: "flagged",
+    [TILE_STATUSES.MINE]: "mine",
+    [TILE_STATUSES.NUMBER]: `${adjacentMinesCount || "no"} nearby ${
+      adjacentMinesCount === 1 ? "mine" : "mines"
+    }`,
+  };
+  return `Row ${x + 1}, column ${y + 1}, ${states[status]}`;
+}
+
+/** Where an arrow, Home or End key moves to, or null for any other key. */
+export function moveCursor({ x, y }, key, boardSize) {
+  const last = boardSize - 1;
+  switch (key) {
+    case "ArrowUp":
+      return { x: Math.max(0, x - 1), y };
+    case "ArrowDown":
+      return { x: Math.min(last, x + 1), y };
+    case "ArrowLeft":
+      return { x, y: Math.max(0, y - 1) };
+    case "ArrowRight":
+      return { x, y: Math.min(last, y + 1) };
+    case "Home":
+      return { x, y: 0 };
+    case "End":
+      return { x, y: last };
+    default:
+      return null;
+  }
+}
+
 export function positionMatch(a, b) {
   return a.x === b.x && a.y === b.y;
 }

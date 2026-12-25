@@ -48,6 +48,29 @@ html {
   box-sizing: border-box;
 }
 
+/* First tab stop: off screen until it has focus */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: -9999px;
+  z-index: 1000;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  background: var(--brand-start);
+  color: #fff;
+}
+
+.skip-link:focus {
+  left: 8px;
+  color: #fff;
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+
+#main-content .tab-pane:focus {
+  outline: none;
+}
+
 .logo {
   height: 5em;
   padding: 1.5em;
@@ -884,8 +907,9 @@ button.game-link {
   text-align: left;
 }
 
-.fuel-calculator-header h2 {
+.fuel-calculator-header h1 {
   margin: 0 0 0.5rem;
+  line-height: 1.2;
   font-weight: 800;
   font-size: 1.8rem;
   background: linear-gradient(90deg, var(--brand-start), var(--brand-end));
@@ -1013,7 +1037,8 @@ button.game-link {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #6c757d;
+  /* #6c757d was 3.45:1 where this card fades into 98.css's grey */
+  color: #495057;
 }
 
 .fuel-result-value {

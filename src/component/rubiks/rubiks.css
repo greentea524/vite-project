@@ -189,6 +189,11 @@
   gap: 0.5rem;
 }
 
+.rk-playback button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
 @media (max-width: 576px) {
   .rubiks {
     /* 12 cells across the L-F-R-B band + gaps must fit inside the themed

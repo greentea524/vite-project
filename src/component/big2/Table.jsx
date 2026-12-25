@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { LayoutGroup } from "framer-motion";
 import Card, { CardBack } from "./Card.jsx";
 import { sortHandBySuit } from "./deck.js";
+import { ModalDialog } from "../common/ModalDialog.jsx";
 import "./big2.css";
 
 /** Card id under a pointer position, or null (used by swipe-select). */
@@ -261,8 +262,12 @@ export function TableView({
  */
 export function PauseOverlay({ title = "Paused", note, onResume, children }) {
   return (
-    <div className="big2-results-overlay">
-      <div className="big2-results big2-pause">
+    <ModalDialog
+      className="big2-results-overlay"
+      panelClassName="big2-results big2-pause"
+      label={title}
+      onClose={onResume}
+    >
         <h2 className="big2-results-title">{title}</h2>
         {note && <p className="big2-muted">{note}</p>}
         <div className="big2-pause-actions">
@@ -271,8 +276,7 @@ export function PauseOverlay({ title = "Paused", note, onResume, children }) {
           </button>
           {children}
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }
 
@@ -283,8 +287,11 @@ export function PauseOverlay({ title = "Paused", note, onResume, children }) {
  */
 export function ResultsOverlay({ title, rows, children }) {
   return (
-    <div className="big2-results-overlay">
-      <div className="big2-results">
+    <ModalDialog
+      className="big2-results-overlay"
+      panelClassName="big2-results"
+      label={title}
+    >
         <h2 className="big2-results-title">{title}</h2>
         <table className="big2-results-table">
           <thead>
@@ -334,8 +341,7 @@ export function ResultsOverlay({ title, rows, children }) {
           </tbody>
         </table>
         <div className="big2-results-actions">{children}</div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }
 
@@ -349,8 +355,12 @@ export function ScoreboardOverlay({ scores, onClose }) {
   }, [scores]);
 
   return (
-    <div className="big2-results-overlay">
-      <div className="big2-results big2-scoreboard">
+    <ModalDialog
+      className="big2-results-overlay"
+      panelClassName="big2-results big2-scoreboard"
+      label="Leaderboard"
+      onClose={onClose}
+    >
         <h2 className="big2-results-title">Leaderboard</h2>
         <table className="big2-results-table">
           <thead>
@@ -393,7 +403,6 @@ export function ScoreboardOverlay({ scores, onClose }) {
             Close
           </button>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }

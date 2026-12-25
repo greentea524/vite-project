@@ -58,6 +58,19 @@
   margin-top: 0.6rem;
 }
 
+.viz-weekday {
+  cursor: pointer;
+}
+
+.viz-weekday:focus {
+  outline: none;
+}
+
+.viz-weekday:focus-visible {
+  outline: 3px solid var(--brand-end);
+  outline-offset: -2px;
+}
+
 .viz-panel-title {
   margin: 0;
   font-size: 1rem;

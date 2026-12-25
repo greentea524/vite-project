@@ -22,10 +22,24 @@ const FACE_OFFSET = { U: 0, R: 9, F: 18, D: 27, L: 36, B: 45 };
 // Unfolded-net placement of the six faces.
 const NET_AREAS = { U: "u", L: "l", F: "f", R: "r", B: "b", D: "d" };
 
+const FACE_NAMES = {
+  U: "Up",
+  L: "Left",
+  F: "Front",
+  R: "Right",
+  B: "Back",
+  D: "Down",
+};
+
 function Face({ face, facelets, changed, cursor, onSelect, disabled }) {
   const base = FACE_OFFSET[face];
   return (
-    <div className="rk-face" style={{ gridArea: NET_AREAS[face] }}>
+    <div
+      className="rk-face"
+      style={{ gridArea: NET_AREAS[face] }}
+      role="group"
+      aria-label={`${FACE_NAMES[face]} face`}
+    >
       {Array.from({ length: 9 }, (_, k) => {
         const index = base + k;
         const letter = facelets[index];
@@ -42,7 +56,7 @@ function Face({ face, facelets, changed, cursor, onSelect, disabled }) {
             onClick={() => onSelect(index)}
             disabled={disabled || isCenter}
             data-idx={index}
-            aria-label={`${face} face sticker ${k + 1}: ${FACE_COLORS[letter].name}${
+            aria-label={`${FACE_NAMES[face]} face sticker ${k + 1}: ${FACE_COLORS[letter].name}${
               isCenter
                 ? " (fixed center)"
                 : isActive
@@ -183,6 +197,18 @@ function RubiksCubeSolver() {
   };
 
   const editing = solution === null;
+
+  // Solving swaps these two button rows, taking the pressed button with it
+  const solveRef = useRef(null);
+  const nextRef = useRef(null);
+  const wasEditingRef = useRef(editing);
+  useEffect(() => {
+    if (wasEditingRef.current === editing) return;
+    wasEditingRef.current = editing;
+    if (document.activeElement !== document.body) return;
+    (editing ? solveRef : nextRef).current.focus();
+  }, [editing]);
+
   const finished = solution !== null && step === solution.length;
   const canSolve =
     editing &&
@@ -198,7 +224,7 @@ function RubiksCubeSolver() {
   else if (solution) {
     status = finished
       ? `Solved in ${solution.length} moves! 🎉`
-      : `Move ${step} of ${solution.length}`;
+      : `Move ${step} of ${solution.length}${step > 0 ? `: ${solution[step - 1]}` : ""}`;
   } else if (validationErrors.length > 0) status = null;
   else if (facelets === SOLVED)
     status = "Paint your cube's colors, or press Scramble to try the solver.";
@@ -206,9 +232,9 @@ function RubiksCubeSolver() {
 
   return (
     <div className="rubiks">
-      <h4 className="rk-title">
+      <h1 className="h4 rk-title">
         <i className="fa fa-cube" aria-hidden="true"></i> Rubik's Cube Solver
-      </h4>
+      </h1>
       <p className="rk-credit">
         Solving powered by{" "}
         <a
@@ -260,7 +286,7 @@ function RubiksCubeSolver() {
         </div>
       )}
 
-      <div className="rk-net" role="grid" aria-label="Unfolded cube">
+      <div className="rk-net" role="group" aria-label="Unfolded cube">
         {FACE_ORDER.map((face) => (
           <Face
             key={face}
@@ -286,11 +312,22 @@ function RubiksCubeSolver() {
           {solveError}
         </div>
       )}
-      {status && <p className={`rk-status${finished ? " rk-won" : ""}`}>{status}</p>}
+      {/* Quiet during playback, when a move every 300ms would queue up */}
+      <div role="status" aria-live={playing ? "off" : "polite"}>
+        {status && (
+          <p className={`rk-status${finished ? " rk-won" : ""}`}>{status}</p>
+        )}
+      </div>
 
       {editing ? (
         <div className="rk-actions">
-          <button type="button" onClick={handleSolve} disabled={!canSolve}>
+          <button
+            type="button"
+            ref={solveRef}
+            onClick={handleSolve}
+            disabled={!canSolve && !solving}
+            aria-disabled={solving}
+          >
             Solve
           </button>
           <button type="button" onClick={handleScramble}>
@@ -306,7 +343,7 @@ function RubiksCubeSolver() {
         </div>
       ) : (
         <>
-          <div className="rk-moves" aria-label="Solution moves">
+          <div className="rk-moves" role="group" aria-label="Solution moves">
             {solution.map((token, i) => (
               <span
                 key={`${i}-${token}`}
@@ -316,20 +353,22 @@ function RubiksCubeSolver() {
               </span>
             ))}
           </div>
-          <div className="rk-actions">
-            <button type="button" onClick={() => { setPlaying(false); setStep(0); }} disabled={step === 0} aria-label="First move">
+          {/* aria-disabled at either end, not disabled: that would drop
+              keyboard focus. Every handler is harmless there. */}
+          <div className="rk-actions rk-playback">
+            <button type="button" onClick={() => { setPlaying(false); setStep(0); }} aria-disabled={step === 0} aria-label="First move">
               ⏮
             </button>
-            <button type="button" onClick={() => { setPlaying(false); setStep((s) => Math.max(0, s - 1)); }} disabled={step === 0} aria-label="Previous move">
+            <button type="button" onClick={() => { setPlaying(false); setStep((s) => Math.max(0, s - 1)); }} aria-disabled={step === 0} aria-label="Previous move">
               ◀
             </button>
-            <button type="button" onClick={() => setPlaying((p) => !p)} disabled={finished} aria-label={playing ? "Pause" : "Play"}>
+            <button type="button" onClick={() => !finished && setPlaying((p) => !p)} aria-disabled={finished} aria-label={playing ? "Pause" : "Play"}>
               {playing ? "⏸" : "▶"}
             </button>
-            <button type="button" onClick={() => { setPlaying(false); setStep((s) => Math.min(solution.length, s + 1)); }} disabled={finished} aria-label="Next move">
+            <button type="button" ref={nextRef} onClick={() => { setPlaying(false); setStep((s) => Math.min(solution.length, s + 1)); }} aria-disabled={finished} aria-label="Next move">
               ▶|
             </button>
-            <button type="button" onClick={() => { setPlaying(false); setStep(solution.length); }} disabled={finished} aria-label="Last move">
+            <button type="button" onClick={() => { setPlaying(false); setStep(solution.length); }} aria-disabled={finished} aria-label="Last move">
               ⏭
             </button>
             <select

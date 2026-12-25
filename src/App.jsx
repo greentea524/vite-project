@@ -37,6 +37,13 @@ function readSavedTheme() {
   }
 }
 
+function skipToContent(event) {
+  event.preventDefault();
+  const panel = document.querySelector("#main-content .tab-pane.active");
+  panel.tabIndex = -1;
+  panel.focus();
+}
+
 function App() {
   const [state, dispatch] = useReducer(reducer, undefined, () => ({
     theme: readSavedTheme(),
@@ -65,6 +72,11 @@ function App() {
   return (
     <>
       <div className="App" data-theme={state.theme}>
+        {/* Moves focus itself: following a real #fragment would be read as a
+            route by ReactTabHeader and land on Home. */}
+        <a className="skip-link" href="#main-content" onClick={skipToContent}>
+          Skip to content
+        </a>
         <div className="theme-switcher">
           <section className="field-row" style={{ gap: '12px' }}>
             <div className="field-row" style={{ gap: '4px', margin: 0 }}>
@@ -187,9 +199,9 @@ function App() {
               <button type="button" aria-label="Close" aria-hidden="true" tabIndex={-1}></button>
             </div>
           </div>
-          <div className="window-body">
+          <main className="window-body" id="main-content">
             <ReactTabHeader theme={state.theme} />
-          </div>
+          </main>
         </div>
       </div>
     </>

@@ -30,7 +30,7 @@ function WeekdayChart({ rows, selectedWeekday, onSelectWeekday, palette, svgRef 
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        role="img"
+        role="group"
         aria-label="Contributions by weekday. Select a weekday to filter the dashboard."
       >
         <rect x="0" y="0" width={width} height={height} fill={palette.surface} />
@@ -40,23 +40,36 @@ function WeekdayChart({ rows, selectedWeekday, onSelectWeekday, palette, svgRef 
           const dimmed = selectedWeekday !== null && !selected;
           const barWidth = Math.max(row.total === 0 ? 0 : 2, (row.total / max) * trackWidth);
           const y = TOP + index * ROW + (ROW - BAR) / 2;
+          const value = `${row.total} contribution${row.total === 1 ? "" : "s"}`;
+          const average = `${row.average.toFixed(1)} per ${row.label}`;
+          const showDetails = () =>
+            setHover({
+              x: LABEL_WIDTH + barWidth + 8,
+              y: y + BAR,
+              flip: LABEL_WIDTH + barWidth > width * 0.6,
+              value,
+              label: row.name,
+              note: average,
+            });
 
           return (
             <g
               key={row.weekday}
-              style={{ cursor: "pointer" }}
+              className="viz-weekday"
+              role="button"
+              tabIndex={0}
+              aria-pressed={selected}
+              aria-label={`${row.name}: ${value}, ${average}`}
               onClick={() => onSelectWeekday(row.weekday)}
-              onPointerEnter={() =>
-                setHover({
-                  x: LABEL_WIDTH + barWidth + 8,
-                  y: y + BAR,
-                  flip: LABEL_WIDTH + barWidth > width * 0.6,
-                  value: `${row.total} contribution${row.total === 1 ? "" : "s"}`,
-                  label: row.name,
-                  note: `${row.average.toFixed(1)} per ${row.label}`,
-                })
-              }
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                onSelectWeekday(row.weekday);
+              }}
+              onPointerEnter={showDetails}
               onPointerLeave={() => setHover(null)}
+              onFocus={showDetails}
+              onBlur={() => setHover(null)}
             >
               <text
                 x={LABEL_WIDTH - 8}

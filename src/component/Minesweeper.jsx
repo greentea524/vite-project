@@ -7,7 +7,7 @@ function Minesweeper() {
 
   return (
     <div className="minesweeper-container">
-      <h3>Minesweeper</h3>
+      <h1 className="h3">Minesweeper</h1>
       <div className="title">
         Level: <span className="level odometer"></span> · Points:{" "}
         <span className="scoreboard odometer"></span>
@@ -23,11 +23,16 @@ function Minesweeper() {
       </div>
       <p className="minesweeper-help">
         Click to reveal a tile. Right-click, or turn on flag mode, to mark a
-        mine.
+        mine. On a keyboard, move with the arrow keys, press Enter to reveal
+        and F to flag.
       </p>
 
       <div className="board-wrapper">
-        <div className="board"></div>
+        <div
+          className="board"
+          role="grid"
+          aria-label="Minesweeper board"
+        ></div>
       </div>
       <div id="footertext">
         <p>

@@ -126,7 +126,7 @@ export default class Game extends React.Component {
     return (
       <>
         <div className="game">
-          <h3 className="mb-0">TicTacToe</h3>
+          <h1 className="h3 mb-0">TicTacToe</h1>
           <div className="game-score">
             <span>X Wins: {this.state.xWins}</span>
             <span>O Wins: {this.state.oWins}</span>

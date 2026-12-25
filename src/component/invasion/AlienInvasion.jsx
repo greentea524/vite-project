@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { InvasionEngine, WEAPON_NAMES } from "./engine.js";
 import { GalaxyMap } from "./GalaxyMap";
 import { generateGalaxyMap } from "./MapGenerator";
@@ -11,6 +12,7 @@ import { evaluate, ACHIEVEMENTS_BY_ID } from "./achievements.js";
 import { loadSave, writeSave, addStat, maxStat, addShip } from "./save.js";
 import { AchievementsPanel } from "./Achievements.jsx";
 import { VirtualJoystick } from "../common/VirtualJoystick.jsx";
+import { FocusPanel } from "../common/FocusPanel.jsx";
 import styles from "./AlienInvasion.module.css";
 
 // How long the lobby keeps showing "connecting" before offering a
@@ -292,6 +294,19 @@ export default function AlienInvasion() {
     return () => clearTimeout(timer);
   }, [gameState, connStatus]);
 
+  // A panel replaces the menu it was opened from, so the button that opened it
+  // is a new element by the time focus has to go back to it.
+  const instructionsBtnRef = useRef(null);
+  const achievementsBtnRef = useRef(null);
+  const closeInstructions = () => {
+    flushSync(() => setShowInstructions(false));
+    instructionsBtnRef.current?.focus();
+  };
+  const closeAchievements = () => {
+    flushSync(() => setShowAchievements(false));
+    achievementsBtnRef.current?.focus();
+  };
+
   // Desktop keyboard (#74). Bound while the component is mounted; the
   // first keydown also unlocks the AudioContext (#75).
   useEffect(() => {
@@ -301,7 +316,8 @@ export default function AlienInvasion() {
       if (!engine) return;
       if (e.key === "Right" || e.key === "ArrowRight") engine.setRight(true);
       if (e.key === "Left" || e.key === "ArrowLeft") engine.setLeft(true);
-      if (e.key === " ") {
+      // On a button or in a text field, Space belongs to that control
+      if (e.key === " " && !e.target.closest?.("button, input")) {
         e.preventDefault(); // keep space from scrolling the page
         engine.setShootHeld(true);
       }
@@ -559,6 +575,7 @@ export default function AlienInvasion() {
               <button
                 type="button"
                 className={styles.shipCarouselBtn}
+                aria-label="Previous ship"
                 onClick={() => {
                   const SHIPS = ["fighter", "cruiser", "interceptor"];
                   const idx = SHIPS.indexOf(selectedShip);
@@ -576,6 +593,7 @@ export default function AlienInvasion() {
               <button
                 type="button"
                 className={styles.shipCarouselBtn}
+                aria-label="Next ship"
                 onClick={() => {
                   const SHIPS = ["fighter", "cruiser", "interceptor"];
                   const idx = SHIPS.indexOf(selectedShip);
@@ -615,6 +633,7 @@ export default function AlienInvasion() {
             <button
               type="button"
               className={styles.menuBtn}
+              ref={achievementsBtnRef}
               onClick={() => setShowAchievements(true)}
             >
               Achievements
@@ -622,6 +641,7 @@ export default function AlienInvasion() {
             <button
               type="button"
               className={styles.menuBtn}
+              ref={instructionsBtnRef}
               onClick={() => setShowInstructions(true)}
             >
               Instructions & Upgrades
@@ -633,7 +653,7 @@ export default function AlienInvasion() {
           <AchievementsPanel
             stats={saveRef.current.stats}
             unlocked={saveRef.current.achievements}
-            onClose={() => setShowAchievements(false)}
+            onClose={closeAchievements}
           />
         )}
 
@@ -655,6 +675,7 @@ export default function AlienInvasion() {
                   <button
                     type="button"
                     className={styles.shipCarouselBtn}
+                    aria-label="Previous ship"
                     onClick={() => {
                       const SHIPS = ["fighter", "cruiser", "interceptor"];
                       const idx = SHIPS.indexOf(selectedShip);
@@ -672,6 +693,7 @@ export default function AlienInvasion() {
                   <button
                     type="button"
                     className={styles.shipCarouselBtn}
+                    aria-label="Next ship"
                     onClick={() => {
                       const SHIPS = ["fighter", "cruiser", "interceptor"];
                       const idx = SHIPS.indexOf(selectedShip);
@@ -721,6 +743,7 @@ export default function AlienInvasion() {
                     autoCapitalize="characters"
                     maxLength={4}
                     placeholder="CODE"
+                    aria-label="Room code"
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                   />
@@ -807,7 +830,7 @@ export default function AlienInvasion() {
         )}
 
         {gameState === "paused" && !showInstructions && (
-          <div className={styles.menuOverlay}>
+          <FocusPanel className={styles.menuOverlay} label="Paused">
             <h2>Paused</h2>
             {inRoom && (
               <p className={styles.connNote}>
@@ -820,6 +843,7 @@ export default function AlienInvasion() {
             <button
               type="button"
               className={styles.menuBtn}
+              ref={instructionsBtnRef}
               onClick={() => setShowInstructions(true)}
             >
               Instructions & Upgrades
@@ -839,11 +863,15 @@ export default function AlienInvasion() {
             <button type="button" className={styles.menuBtn} onClick={quitToMenu}>
               {inRoom ? "Leave Game" : "Quit to Menu"}
             </button>
-          </div>
+          </FocusPanel>
         )}
 
         {showInstructions && (
-          <div className={styles.instructions}>
+          <FocusPanel
+            className={styles.instructions}
+            label="Instructions"
+            onEscape={closeInstructions}
+          >
             <h2>Instructions</h2>
             <ul>
               <li>Touch Left/Right: Move (Mobile)</li>
@@ -909,17 +937,20 @@ export default function AlienInvasion() {
             <button
               type="button"
               className={styles.stickyCloseBtn}
-              onClick={() => setShowInstructions(false)}
+              onClick={closeInstructions}
             >
               Close
             </button>
-          </div>
+          </FocusPanel>
         )}
 
         {/* Single-player game over (unchanged). */}
         {gameOver && !inRoom && (
-          <div className={styles.gameOver}>
-            <h3>Game Over!</h3>
+          <FocusPanel
+            className={styles.gameOver}
+            label={`Game over. Final score ${gameOver.score}`}
+          >
+            <h2>Game Over!</h2>
             <p>Final Score: {gameOver.score}</p>
             <p>Hit Rate: {gameOver.hitRate}%</p>
             <button type="button" className={styles.restartBtn} onClick={restart}>
@@ -928,14 +959,17 @@ export default function AlienInvasion() {
             <button type="button" className={styles.restartBtn} onClick={quitToMenu}>
               Menu
             </button>
-          </div>
+          </FocusPanel>
         )}
 
         {/* Multiplayer: you're out, but the opponent is still flying —
             spectate their live score until they finish (#82). */}
         {gameOver && inRoom && !remoteResult && (
-          <div className={styles.gameOver}>
-            <h3>You Finished!</h3>
+          <FocusPanel
+            className={styles.gameOver}
+            label={`You finished. Your score ${gameOver.score}`}
+          >
+            <h2>You Finished!</h2>
             <p>Your Score: {gameOver.score}</p>
             <p className={styles.spectateNote}>
               <span className={styles.spinner} aria-hidden="true" />
@@ -947,7 +981,7 @@ export default function AlienInvasion() {
             <button type="button" className={styles.restartBtn} onClick={backToRoom}>
               Back to Lobby
             </button>
-          </div>
+          </FocusPanel>
         )}
 
         {/* Multiplayer: both done — final head-to-head results (#82). */}
@@ -956,8 +990,8 @@ export default function AlienInvasion() {
           const youWin = outcome === "win";
           const oppWin = outcome === "lose";
           return (
-            <div className={styles.gameOver}>
-              <h3 className={styles.resultsTitle}>{OUTCOME_LABEL[outcome]}</h3>
+            <FocusPanel className={styles.gameOver} label={OUTCOME_LABEL[outcome]}>
+              <h2 className={styles.resultsTitle}>{OUTCOME_LABEL[outcome]}</h2>
               <table className={styles.resultsTable}>
                 <thead>
                   <tr>
@@ -990,7 +1024,7 @@ export default function AlienInvasion() {
               <button type="button" className={styles.restartBtn} onClick={quitToMenu}>
                 Menu
               </button>
-            </div>
+            </FocusPanel>
           );
         })()}
 

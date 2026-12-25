@@ -1,10 +1,15 @@
 import React from "react";
+import { ModalDialog } from "../common/ModalDialog.jsx";
 import "./big2.css";
 
 export function InstructionsOverlay({ onClose }) {
   return (
-    <div className="big2-results-overlay">
-      <div className="big2-results big2-instructions">
+    <ModalDialog
+      className="big2-results-overlay"
+      panelClassName="big2-results big2-instructions"
+      label="How to Play Big 2"
+      onClose={onClose}
+    >
         <h2 className="big2-results-title">How to Play Big 2</h2>
         <div className="big2-instructions-content">
           <p>
@@ -43,7 +48,6 @@ export function InstructionsOverlay({ onClose }) {
             Got it!
           </button>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }

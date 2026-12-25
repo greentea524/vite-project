@@ -17,15 +17,18 @@
       gtag("config", "G-YL2TN1H62K");
     </script>
     <link rel="icon" type="image/svg+xml" href="../vite.svg" />
-    <!-- Game page: block pinch-zoom so pointer-lock mouse-look behaves. -->
+    <!-- Pinch-zoom stays available for low-vision players. -->
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>Treasure Hunt</title>
     <meta name="description" content="A 3D treasure hunt built with Three.js: collect rings, dodge bombs and ghosts, and reach a score of 10 before your life runs out." />
     <style>
       /* Fullscreen canvas shell; HUD is an HTML overlay on top. */
+      html {
+        touch-action: manipulation;
+      }
       html,
       body {
         margin: 0;
