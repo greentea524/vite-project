@@ -137,8 +137,7 @@ const WEB_GAMES = [
   {
     title: "Treasure Hunt",
     href: `${import.meta.env.BASE_URL}treasure/`,
-    description:
-      "Collect rings in 3D while dodging bombs and ghosts. Needs a keyboard and mouse, or a gamepad.",
+    description: "Collect rings in 3D while dodging bombs and ghosts.",
   },
   {
     title: "Lantern Keeper",

@@ -23,6 +23,12 @@ const ITEM_BOUND = 1;
 const MOVE_SPEED = 30;
 // Original mouse-look: (pixels / 10) degrees of rotation.
 const LOOK_SPEED = Math.PI / 180 / 10;
+// A thumb has far less room to travel than a mouse.
+const TOUCH_LOOK_SPEED = LOOK_SPEED * 3;
+
+const FOV = 60;
+// An upright phone would otherwise see a 30° sliver of the world.
+const MIN_HORIZONTAL_FOV = 50;
 
 // Gamepad mapping from the original JInput GamePad class:
 // button 0 = left, 1 = back, 2 = right, 3 = forward.
@@ -56,6 +62,8 @@ export class TreasureGame {
   private readonly hud: Hud;
 
   private readonly keys = new Set<string>();
+  private stick = { forward: 0, strafe: 0 };
+  private lastPointerType = "mouse";
   private dragging = false;
   private yaw = 0;
   private pitch = 0;
@@ -69,18 +77,20 @@ export class TreasureGame {
   private treasuresFound = 0;
   private running = false;
   gameOver = false;
+  onGameOver: (() => void) | null = null;
 
   constructor(container: HTMLElement, hud: Hud) {
     this.hud = hud;
     this.camera = new THREE.PerspectiveCamera(
-      60,
+      FOV,
       window.innerWidth / window.innerHeight,
       0.1,
       2000,
     );
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
-    this.renderer.setPixelRatio(window.devicePixelRatio);
+    // Phones report 3 and up: over twice the pixels of 2 for no visible gain
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(this.renderer.domElement);
 
     // Size from the container (not window.innerWidth, which can be 0 at
@@ -89,6 +99,10 @@ export class TreasureGame {
       const w = Math.max(1, container.clientWidth);
       const h = Math.max(1, container.clientHeight);
       this.camera.aspect = w / h;
+      this.camera.fov = Math.max(
+        FOV,
+        verticalFov(MIN_HORIZONTAL_FOV, this.camera.aspect),
+      );
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(w, h);
     };
@@ -103,8 +117,12 @@ export class TreasureGame {
     // when the browser denies it (or the user declined). Clicking the
     // canvas also re-attempts the lock.
     const canvas = this.renderer.domElement;
+    canvas.addEventListener("pointerdown", (e) => {
+      this.lastPointerType = e.pointerType;
+    });
     canvas.addEventListener("mousedown", (e) => {
-      if (e.button !== 0) return;
+      // Browsers follow a tap with a made-up mouse click
+      if (e.button !== 0 || this.lastPointerType !== "mouse") return;
       this.dragging = true;
       if (document.pointerLockElement !== canvas) this.requestLook();
     });
@@ -204,6 +222,7 @@ export class TreasureGame {
     this.treasuresFound = 0;
     this.gameOver = false;
     this.keys.clear();
+    this.setStick(0, 0);
     this.camera.position.set(0, 0, 0);
     this.yaw = 0;
     this.pitch = 0;
@@ -226,8 +245,9 @@ export class TreasureGame {
   /** Ask for pointer lock; failure is fine (drag-look still works). */
   requestLook(): void {
     // Older engines type requestPointerLock() as void; modern ones
-    // return a rejectable promise — swallow either way.
-    const result = this.renderer.domElement.requestPointerLock() as
+    // return a rejectable promise — swallow either way. iPhones have no
+    // pointer lock at all.
+    const result = this.renderer.domElement.requestPointerLock?.() as
       | Promise<void>
       | undefined;
     void result?.catch(() => {});
@@ -238,9 +258,23 @@ export class TreasureGame {
     // recentering hack from MouseRotationAction) or while dragging.
     const locked = document.pointerLockElement === this.renderer.domElement;
     if (!locked && !this.dragging) return;
+    this.turn(e.movementX * LOOK_SPEED, e.movementY * LOOK_SPEED);
+  }
+
+  /** Look around by a finger drag, in pixels. */
+  touchLook(dx: number, dy: number): void {
+    this.turn(dx * TOUCH_LOOK_SPEED, dy * TOUCH_LOOK_SPEED);
+  }
+
+  /** Analog movement from the touch stick, each axis -1..1. */
+  setStick(forward: number, strafe: number): void {
+    this.stick = { forward, strafe };
+  }
+
+  private turn(right: number, down: number): void {
     if (this.gameOver || !this.running) return;
-    this.yaw -= e.movementX * LOOK_SPEED;
-    this.pitch -= e.movementY * LOOK_SPEED;
+    this.yaw -= right;
+    this.pitch -= down;
     const limit = Math.PI / 2 - 0.01;
     this.pitch = Math.max(-limit, Math.min(limit, this.pitch));
     this.camera.quaternion.setFromEuler(
@@ -249,8 +283,7 @@ export class TreasureGame {
   }
 
   private moveCamera(dt: number): void {
-    let forward = 0;
-    let strafe = 0;
+    let { forward, strafe } = this.stick;
     if (this.keys.has("KeyW")) forward += 1;
     if (this.keys.has("KeyS")) forward -= 1;
     if (this.keys.has("KeyA")) strafe -= 1;
@@ -317,7 +350,8 @@ export class TreasureGame {
     this.hud.banner.style.display = "flex";
     this.audio.stopBgm();
     this.audio.startGameOver();
-    document.exitPointerLock();
+    document.exitPointerLock?.();
+    this.onGameOver?.();
   }
 
   private updateHud(): void {
@@ -347,6 +381,12 @@ export class TreasureGame {
       bound: new THREE.Sphere(new THREE.Vector3(x, y, z), ITEM_BOUND),
     });
   }
+}
+
+/** Vertical field of view that shows `horizontal` degrees across. */
+function verticalFov(horizontal: number, aspect: number): number {
+  const half = THREE.MathUtils.degToRad(horizontal / 2);
+  return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(half) / aspect));
 }
 
 async function loadObj(
