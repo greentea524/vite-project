@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
 import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { GameAudio } from "./audio";
+import { SpaceSky } from "./space";
 
 const RINGS_MAX = 15;
 const BOMBS_MAX = 10;
@@ -57,6 +58,7 @@ export class TreasureGame {
   readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera: THREE.PerspectiveCamera;
+  private readonly sky: SpaceSky;
   private lastTick = 0;
   private readonly audio = new GameAudio();
   private readonly hud: Hud;
@@ -135,22 +137,18 @@ export class TreasureGame {
       );
     });
 
-    // Skybox — the original TextureCube used the space*.jpg set.
-    this.scene.background = new THREE.CubeTextureLoader().load([
-      "skybox/space1.jpg",
-      "skybox/space2.jpg",
-      "skybox/space3.jpg",
-      "skybox/space4.jpg",
-      "skybox/space5.jpg",
-      "skybox/space6.jpg",
-    ]);
-
     // The fixed-function pipeline lit everything with a default light;
     // Phong materials from MTLLoader need explicit lights.
     this.scene.add(new THREE.AmbientLight(0xffffff, 0.6));
     const sun = new THREE.DirectionalLight(0xffffff, 1.5);
     sun.position.set(50, 120, 80);
     this.scene.add(sun);
+
+    this.sky = new SpaceSky(sun.position);
+    // Phones may drop the GPU's memory while the game is in the background
+    canvas.addEventListener("webglcontextrestored", () =>
+      this.sky.bake(this.renderer),
+    );
   }
 
   /** Loads all models; call before start(). */
@@ -181,6 +179,7 @@ export class TreasureGame {
       if (o instanceof THREE.Mesh) o.material = ghostMaterial;
     });
 
+    this.sky.bake(this.renderer);
     this.prototypes = { ring, bomb, ghost };
   }
 
@@ -239,7 +238,10 @@ export class TreasureGame {
       this.moveCamera(dt);
       this.checkCollisions();
     }
+    this.sky.render(this.renderer, this.camera, dt);
+    this.renderer.autoClear = false;
     this.renderer.render(this.scene, this.camera);
+    this.renderer.autoClear = true;
   }
 
   /** Ask for pointer lock; failure is fine (drag-look still works). */
