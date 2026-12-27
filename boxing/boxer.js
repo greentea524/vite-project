@@ -111,10 +111,11 @@ function paint(scene, hex, shine, glow) {
 /**
  * A smooth solid along the y axis. Each ring is
  * [height, radius front to back, radius side to side, forward offset].
+ * `relief(height, across)` can raise the front, `across` going from -1 to 1.
  */
-function loft(scene, rings, material, parent) {
-  const DETAIL = 4;
-  const SIDES = 20;
+function loft(scene, rings, material, parent, relief) {
+  const DETAIL = relief ? 12 : 4;
+  const SIDES = relief ? 80 : 20;
   const ringAt = (i) => rings[Math.max(0, Math.min(rings.length - 1, i))];
   const smooth = [];
   for (let i = 0; i < rings.length - 1; i += 1) {
@@ -135,7 +136,10 @@ function loft(scene, rings, material, parent) {
     const path = [];
     for (let i = 0; i < SIDES; i += 1) {
       const angle = (i / SIDES) * Math.PI * 2;
-      path.push(vec(offset + Math.max(front, 0.0005) * Math.cos(angle), y, Math.max(side, 0.0005) * Math.sin(angle)));
+      const raised = relief && Math.cos(angle) > 0 ? relief(y, Math.sin(angle)) : 0;
+      path.push(
+        vec(offset + raised + Math.max(front, 0.0005) * Math.cos(angle), y, Math.max(side, 0.0005) * Math.sin(angle))
+      );
     }
     return path;
   });
@@ -147,6 +151,29 @@ function loft(scene, rings, material, parent) {
   mesh.material = material;
   mesh.parent = parent;
   return mesh;
+}
+
+/** 0 below `from`, 1 above `to`, and a smooth slope between. */
+function ramp(from, to, value) {
+  const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Chest and stomach muscles as a shallow relief on the torso. The chest is two
+ * flat, wide plates, not round shapes: straight along the bottom, split by a
+ * thin line, and fading into the shoulders.
+ */
+function muscles(y, across) {
+  const u = Math.abs(across);
+  const edge = 0.325 + 0.03 * u;
+  const chest =
+    ramp(0, 0.07, u) * (1 - ramp(0.72, 0.98, u)) * ramp(edge, edge + 0.022, y) * (1 - ramp(0.4, 0.52, y));
+  const row = (((y - 0.108) / 0.066) % 1 + 1) % 1;
+  const stomach =
+    ramp(0, 0.06, u) * (1 - ramp(0.3, 0.42, u)) * ramp(0, 0.16, row) * (1 - ramp(0.84, 1, row)) *
+    ramp(0.09, 0.11, y) * (1 - ramp(0.3, 0.31, y));
+  return 0.011 * chest + 0.005 * stomach;
 }
 
 /** An egg shape: size and position are [x, y, z]. */
@@ -261,15 +288,12 @@ export class Boxer {
         [0.4, 0.124, 0.196], [0.48, 0.1, 0.178], [0.535, 0.07, 0.115], [0.58, 0.058, 0.066], [0.7, 0.054, 0.056],
       ].map(([y, front, side]) => [y, front * deep, side * (y > 0.5 ? deep : wide), 0]),
       paints.skin,
-      this.chest
+      this.chest,
+      muscles
     );
     for (const side of [-1, 1]) {
-      blob(scene, [0.1 * bulk, 0.15, 0.19 * wide], [0.07 * deep, 0.395, 0.078 * side * wide], paints.skin, this.chest);
       blob(scene, [0.15 * bulk, 0.16 * bulk, 0.15 * bulk], [0, 0.465, this.shoulderWidth * side], paints.skin, this.chest);
-      blob(scene, [0.1, 0.09, 0.15 * bulk], [-0.02, 0.525, 0.085 * side * wide], paints.skin, this.chest);
-      for (let row = 0; row < 3; row += 1) {
-        blob(scene, [0.036, 0.07, 0.07], [0.084 * deep, 0.14 + row * 0.068, 0.036 * side], paints.skin, this.chest);
-      }
+      blob(scene, [0.11, 0.07, 0.2 * bulk], [-0.015, 0.505, 0.085 * side * wide], paints.skin, this.chest);
     }
 
     // Trunks and waistband

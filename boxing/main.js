@@ -344,6 +344,9 @@ let cpuHp = cpuMaxHp;
 let isGameOver = false;
 let currentEnemy = CPU_FIGHTERS[0];
 let autoFightTimer = null;
+let nextFightTimer = null;
+const AUTO_PUNCH_MS = 700;
+const AUTO_NEXT_FIGHT_MS = 3000; // Long enough to see the knockout
 
 function hasSave() {
   return Boolean(localStorage.getItem(STORAGE_KEY));
@@ -401,18 +404,26 @@ function clearAutoFightLoop() {
     clearInterval(autoFightTimer);
     autoFightTimer = null;
   }
+  clearTimeout(nextFightTimer);
+  nextFightTimer = null;
 }
 
 function maybeStartAutoFightLoop() {
-  if (!autoFightEnabled || isGameOver || autoFightTimer) {
+  if (!autoFightEnabled || autoFightTimer || nextFightTimer) {
     return;
   }
-  autoFightTimer = setInterval(() => {
-    playerPunch();
-    if (isGameOver) {
-      clearAutoFightLoop();
-    }
-  }, 700);
+  if (isGameOver) {
+    nextFightTimer = setTimeout(() => {
+      nextFightTimer = null;
+      if (shopPanelEl.classList.contains("hidden")) {
+        goToNextRound();
+      } else {
+        maybeStartAutoFightLoop(); // Wait until they have finished shopping
+      }
+    }, AUTO_NEXT_FIGHT_MS);
+    return;
+  }
+  autoFightTimer = setInterval(playerPunch, AUTO_PUNCH_MS);
 }
 
 function updatePlayerVisual() {
@@ -545,9 +556,10 @@ function endGame(winner) {
     awardVictoryRewards();
   }
   renderer.finish(winner === "Player" ? "player" : "cpu");
-  statusEl.textContent = `${winner} wins! Press Next for next round.`;
+  statusEl.textContent = `${winner} wins! ${autoFightEnabled ? "Next fight coming up..." : "Press Next for next round."}`;
   updateUi();
   saveProgress();
+  maybeStartAutoFightLoop();
 }
 
 function playerPunch() {
@@ -615,17 +627,13 @@ function toggleAutoFight() {
   autoFightEnabled = !autoFightEnabled;
   setAutoButtonState();
   if (autoFightEnabled) {
-    if (isGameOver) {
-      statusEl.textContent = "Auto enabled. Press Next to continue.";
-    } else {
-      statusEl.textContent = "Auto fight running...";
-      maybeStartAutoFightLoop();
-    }
+    statusEl.textContent = isGameOver ? "Next fight coming up..." : "Auto fight running...";
+    maybeStartAutoFightLoop();
   } else {
     clearAutoFightLoop();
-    if (!isGameOver) {
-      statusEl.textContent = "Auto fight stopped. Throw a punch!";
-    }
+    statusEl.textContent = isGameOver
+      ? "Auto fight stopped. Press Next for next round."
+      : "Auto fight stopped. Throw a punch!";
   }
   saveProgress();
 }
