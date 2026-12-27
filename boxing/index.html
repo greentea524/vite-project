@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Google tag (gtag.js) — same property as the main site so this
+         standalone game page reports under its own /boxing/ path. -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-YL2TN1H62K"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-YL2TN1H62K");
+    </script>
+    <link rel="icon" type="image/svg+xml" href="../vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Boxing RPG</title>
+    <meta
+      name="description"
+      content="A role-playing boxing game: pick a class, knock out four opponents, and spend your winnings on better gloves."
+    />
+    <link rel="stylesheet" href="./boxing.css" />
+  </head>
+  <body>
+    <main class="arena">
+      <h1>Boxing RPG: Player vs CPU</h1>
+
+      <section id="menu-screen" class="menu-screen">
+        <h2>Start Game</h2>
+        <p>Choose how you want to begin:</p>
+        <div class="menu-actions">
+          <button id="new-game-btn">New Game</button>
+          <button id="load-game-btn">Load Game</button>
+        </div>
+      </section>
+
+      <section id="game-screen" class="hidden">
+        <section class="rpg-panel">
+          <div class="class-picker">
+            <label for="class-select">Class</label>
+            <select id="class-select">
+              <option value="brawler">Brawler</option>
+              <option value="speedster">Speedster</option>
+              <option value="tank">Tank</option>
+            </select>
+            <button id="apply-class-btn">Apply Class</button>
+          </div>
+          <p class="rpg-stats">
+            <span>Class: <strong id="class-name">Brawler</strong></span>
+            <span>Lv: <strong id="level">1</strong></span>
+            <span>XP: <strong id="xp">0</strong>/<strong id="xp-next">100</strong></span>
+            <span>Gold: <strong id="gold">0</strong></span>
+            <span>Potions: <strong id="potions">0</strong></span>
+            <span>ATK+: <strong id="atk-bonus">2</strong></span>
+            <span>Fight: <strong id="fight-number">1</strong></span>
+            <span>Enemy: <strong id="enemy-type">Normal</strong></span>
+          </p>
+        </section>
+
+        <section class="fighters">
+          <article class="fighter-card">
+            <h2>Player</h2>
+            <p class="hp-text">HP: <span id="player-hp">100</span></p>
+            <div class="hp-bar">
+              <div id="player-bar" class="hp-fill player"></div>
+            </div>
+          </article>
+
+          <article class="fighter-card">
+            <h2 id="cpu-name">CPU</h2>
+            <p class="hp-text">HP: <span id="cpu-hp">100</span></p>
+            <div class="hp-bar">
+              <div id="cpu-bar" class="hp-fill cpu"></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="fight-stage" aria-label="boxing animation">
+          <div id="fight-canvas" class="fight-canvas"></div>
+        </section>
+
+        <section class="controls">
+          <button id="punch-btn" type="button">Punch</button>
+          <button id="auto-btn" type="button">Auto: Off</button>
+          <button id="shop-btn" type="button">Shop</button>
+          <button id="restart-btn" type="button">Next</button>
+        </section>
+
+        <section id="shop-panel" class="shop hidden">
+          <button id="use-potion-btn" type="button">Use Potion (+30 HP)</button>
+          <button id="buy-potion-btn" type="button">Buy Potion (20 Gold)</button>
+          <button id="buy-gloves-btn" type="button">Buy Gloves Upgrade (50 Gold)</button>
+        </section>
+
+        <section class="message-box">
+          <p id="status" class="status" role="status">Land the first punch!</p>
+          <div role="log" aria-label="Fight log">
+            <ul id="log" class="log"></ul>
+          </div>
+        </section>
+      </section>
+
+      <p class="back"><a href="../#games">&lsaquo; Back to Games</a></p>
+    </main>
+
+    <script src="https://cdn.babylonjs.com/v9.40.0/babylon.js" integrity="sha384-mdnVsGJ6suVHrFvTeLjfryAQIDQon85SwJnFnIYop1mb0jmeURr46W+fUfFtBg41" crossorigin="anonymous"></script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

@@ -11,7 +11,7 @@ export default defineConfig({
     host: true,
   },
   // Multi-page build: the main app plus standalone game pages served
-  // at /platformer/, /space/, /big2/, /treasure/ and /lumibug/ (deploying
+  // at /platformer/, /space/, /big2/, /treasure/, /lumibug/ and /boxing/ (deploying
   // to .../vite-project/platformer/ and so on).
   build: {
     chunkSizeWarningLimit: 1000,
@@ -27,6 +27,7 @@ export default defineConfig({
           new URL("./treasure/index.html", import.meta.url),
         ),
         lumibug: fileURLToPath(new URL("./lumibug/index.html", import.meta.url)),
+        boxing: fileURLToPath(new URL("./boxing/index.html", import.meta.url)),
       },
     },
   },

@@ -114,7 +114,7 @@ const WEB_GAMES = [
   },
   {
     title: "Boxing RPG",
-    href: "https://greentea524.github.io/game/js-boxing/",
+    href: `${import.meta.env.BASE_URL}boxing/`,
     description:
       "A role-playing boxing game where you train and fight opponents.",
   },
