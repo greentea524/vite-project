@@ -1,5 +1,5 @@
 {
-  // Type-checks only the Treasure Hunt game (the rest of the repo is JSX).
+  // Type-checks only Treasure Hunt and Lumibug (the rest of the repo is JSX).
   // Vite transpiles TS without this file; run `npx tsc --noEmit` to check.
   "compilerOptions": {
     "target": "ES2022",
@@ -13,5 +13,5 @@
     "types": ["vite/client"],
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["treasure/**/*.ts"]
+  "include": ["treasure/**/*.ts", "lumibug/**/*.ts"]
 }

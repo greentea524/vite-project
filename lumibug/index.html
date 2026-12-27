@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Google tag (gtag.js) — same property as the main site so this
+         standalone game page reports under its own /lumibug/ path. -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-YL2TN1H62K"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-YL2TN1H62K");
+    </script>
+    <link rel="icon" type="image/svg+xml" href="../vite.svg" />
+    <!-- Pinch-zoom stays available for low-vision players; double-tap zoom,
+         which fires by accident on touch controls, is off via touch-action. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#05060f" />
+    <title>Lumibug</title>
+    <meta
+      name="description"
+      content="Guide a firefly through glowing 3D garden mazes: gather every spark, dodge the bats, and dazzle them when a flower lights you up."
+    />
+    <link rel="stylesheet" href="./lumibug.css" />
+  </head>
+  <body>
+    <main id="app">
+      <header id="bar">
+        <dl id="stats">
+          <div>
+            <dt>Score</dt>
+            <dd id="score">0</dd>
+          </div>
+          <div>
+            <dt>Best</dt>
+            <dd id="best">0</dd>
+          </div>
+          <div>
+            <dt>Level</dt>
+            <dd id="level">1</dd>
+          </div>
+        </dl>
+        <div id="lives" role="img"></div>
+        <div id="buttons">
+          <button id="mute" class="icon" type="button" aria-label="Mute sound">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9v6h4l5 4V5L8 9z" />
+              <path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+              <path class="off" d="M16.5 9.5l5 5m0-5l-5 5" />
+            </svg>
+          </button>
+          <button id="pause" class="icon" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="stage">
+        <div id="popups" aria-hidden="true"></div>
+        <div id="ready" aria-hidden="true" hidden>Get ready!</div>
+      </div>
+
+      <div id="pad" aria-hidden="true">
+        <div id="stick"><div id="knob"></div></div>
+      </div>
+
+      <section id="menu" class="screen" aria-labelledby="title">
+        <h1 id="title">
+          <span aria-hidden="true">Lum<i>ı</i>bug</span>
+          <span class="sr-only">Lumibug</span>
+        </h1>
+        <p>Gather every spark. Reach a flower and your light dazzles the bats.</p>
+        <button id="play" class="main" type="button" disabled>Loading…</button>
+        <ul id="help">
+          <li><b class="spark"></b>Spark<em>10</em></li>
+          <li><b class="flower"></b>Flower<em>50</em></li>
+          <li><b class="bat"></b>Dazed bat<em>200–1600</em></li>
+          <li><b class="fruit"></b>Fruit<em>100–1000</em></li>
+        </ul>
+        <p class="hint mouse-only">
+          <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> or <kbd>WASD</kbd> to move,
+          <kbd>P</kbd> to pause, <kbd>M</kbd> for sound
+        </p>
+        <p class="hint touch-only">Swipe anywhere, or use the stick, to turn.</p>
+        <a href="../#games">‹ Back to Games</a>
+      </section>
+
+      <section id="paused" class="screen" aria-labelledby="paused-title" hidden>
+        <h2 id="paused-title">Paused</h2>
+        <button id="resume" class="main" type="button">Resume</button>
+        <button id="quit" type="button">Quit to menu</button>
+      </section>
+
+      <section id="over" class="screen" aria-labelledby="over-title" hidden>
+        <h2 id="over-title">Game over</h2>
+        <p id="result"></p>
+        <button id="again" class="main" type="button">Play again</button>
+        <button id="to-menu" type="button">Main menu</button>
+      </section>
+
+      <p id="announcer" class="sr-only" role="status"></p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -107,9 +107,10 @@ const WEB_GAMES = [
     description: "Guess the hidden 5-letter word in 6 attempts.",
   },
   {
-    title: "Pacman",
-    href: "https://greentea524.github.io/game/js-pacman/",
-    description: "Navigate a maze, eat dots, and avoid ghosts.",
+    title: "Lumibug",
+    href: `${import.meta.env.BASE_URL}lumibug/`,
+    description:
+      "Guide a firefly through glowing 3D mazes, gather sparks, and dodge the bats.",
   },
   {
     title: "Boxing RPG",
