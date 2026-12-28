@@ -5,6 +5,15 @@
   font-family: Arial, sans-serif;
 }
 
+/* Tapping Punch quickly must not count as double-tap-to-zoom. Pinch-zoom still
+   works, for people who need it. It is set on everything because some browsers
+   only look at the element that was tapped. */
+*,
+*::before,
+*::after {
+  touch-action: manipulation;
+}
+
 body {
   background: #0d1117;
   color: #e6edf3;
@@ -86,6 +95,7 @@ select {
   color: #e6edf3;
   padding: 8px 10px;
   border-radius: 8px;
+  font-size: 1rem; /* iPhones zoom in on form fields smaller than this */
 }
 
 .rpg-stats {
@@ -129,6 +139,7 @@ select {
   display: block;
   width: 100% !important;
   height: 100% !important;
+  touch-action: manipulation !important; /* Babylon turns off scrolling here */
 }
 
 .boxer {
@@ -438,6 +449,8 @@ button {
   padding: 10px 14px;
   border-radius: 8px;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 button:hover {
