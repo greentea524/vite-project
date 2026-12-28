@@ -21,6 +21,30 @@
   -webkit-text-size-adjust: 100%;
 }
 
+/* Quick taps in the mini-games must not count as double-tap-to-zoom. Pinch-zoom
+   still works, for people who need it. It is set on everything because some
+   browsers only look at the element that was tapped. */
+*,
+*::before,
+*::after {
+  touch-action: manipulation;
+}
+
+/* iPhones zoom in on a form field whose text is smaller than this. The retro
+   themes set theirs to 11px or so, hence !important. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* ...and the themes' 21px-high menus would cut that text off */
+  select {
+    height: 32px !important;
+  }
+}
+
 a {
   font-weight: 500;
   /* #646cff managed only 4.09:1 on white and 2.25:1 on 98.css's grey chrome.
@@ -55,6 +79,8 @@ button {
   background-color: #f9f9f9;
   cursor: pointer;
   transition: border-color 0.25s;
+  user-select: none;
+  -webkit-user-select: none;
 }
 button:hover {
   border-color: #646cff;
