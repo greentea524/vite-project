@@ -542,9 +542,10 @@ function showPop(side, text, kind, delay) {
     pop.className = `pop ${kind}`;
     pop.textContent = text;
     pop.style.left = `${spot.x + (Math.random() - 0.5) * 24}px`;
-    pop.style.top = `${Math.max(spot.y, renderer.covered.top + 70)}px`;
-    pop.addEventListener("animationend", () => pop.remove());
     popsEl.append(pop);
+    // Above the head, but not behind the health bars
+    pop.style.top = `${Math.max(spot.y, renderer.covered.top + pop.offsetHeight)}px`;
+    pop.addEventListener("animationend", () => pop.remove());
   }, delay);
 }
 
