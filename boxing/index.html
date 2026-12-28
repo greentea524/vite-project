@@ -17,7 +17,7 @@
       gtag("config", "G-YL2TN1H62K");
     </script>
     <link rel="icon" type="image/svg+xml" href="../vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Boxing RPG</title>
     <meta
       name="description"
@@ -26,85 +26,103 @@
     <link rel="stylesheet" href="./boxing.css" />
   </head>
   <body>
-    <main class="arena">
-      <h1>Boxing RPG: Player vs CPU</h1>
+    <main>
+      <h1>Boxing RPG</h1>
 
-      <section id="menu-screen" class="menu-screen">
-        <h2>Start Game</h2>
-        <p>Choose how you want to begin:</p>
-        <div class="menu-actions">
-          <button id="new-game-btn">New Game</button>
-          <button id="load-game-btn">Load Game</button>
+      <section id="menu-screen" class="menu">
+        <div id="menu-start" class="menu-step">
+          <p>Knock out four opponents, and spend your winnings on better gloves.</p>
+          <div class="menu-actions">
+            <button id="load-game-btn" type="button">Continue</button>
+            <button id="new-game-btn" type="button">New game</button>
+          </div>
+          <p class="back"><a href="../#games">&lsaquo; Back to Games</a></p>
+        </div>
+        <div id="menu-class" class="menu-step hidden">
+          <h2 id="pick-class" tabindex="-1">Pick your boxer</h2>
+          <div id="start-classes" class="classes" role="group" aria-labelledby="pick-class"></div>
+          <p id="save-warning">This replaces your saved game.</p>
+          <button id="menu-back-btn" type="button">Back</button>
         </div>
       </section>
 
-      <section id="game-screen" class="hidden">
-        <section class="rpg-panel">
-          <div class="class-picker">
-            <label for="class-select">Class</label>
-            <select id="class-select">
-              <option value="brawler">Brawler</option>
-              <option value="speedster">Speedster</option>
-              <option value="tank">Tank</option>
-            </select>
-            <button id="apply-class-btn">Apply Class</button>
+      <section id="game-screen" class="game hidden">
+        <div class="hud">
+          <div class="side">
+            <h2 id="class-name">Brawler</h2>
+            <div class="bar"><div id="player-bar" class="fill you"></div></div>
+            <p class="numbers">
+              <span><span class="sr-only">Your health: </span><span id="player-hp">120</span>/<span id="player-max">120</span></span>
+              <span>Level <span class="level">1</span></span>
+            </p>
+            <div class="bar xp" aria-hidden="true"><div id="xp-bar" class="fill"></div></div>
           </div>
-          <p class="rpg-stats">
-            <span>Class: <strong id="class-name">Brawler</strong></span>
-            <span>Lv: <strong id="level">1</strong></span>
-            <span>XP: <strong id="xp">0</strong>/<strong id="xp-next">100</strong></span>
-            <span>Gold: <strong id="gold">0</strong></span>
-            <span>Potions: <strong id="potions">0</strong></span>
-            <span>ATK+: <strong id="atk-bonus">2</strong></span>
-            <span>Fight: <strong id="fight-number">1</strong></span>
-            <span>Enemy: <strong id="enemy-type">Normal</strong></span>
+          <p class="middle">
+            <span>Fight <strong id="fight-number">1</strong></span>
+            <span><strong class="gold">0</strong> gold</span>
           </p>
-        </section>
-
-        <section class="fighters">
-          <article class="fighter-card">
-            <h2>Player</h2>
-            <p class="hp-text">HP: <span id="player-hp">100</span></p>
-            <div class="hp-bar">
-              <div id="player-bar" class="hp-fill player"></div>
-            </div>
-          </article>
-
-          <article class="fighter-card">
-            <h2 id="cpu-name">CPU</h2>
-            <p class="hp-text">HP: <span id="cpu-hp">100</span></p>
-            <div class="hp-bar">
-              <div id="cpu-bar" class="hp-fill cpu"></div>
-            </div>
-          </article>
-        </section>
-
-        <section class="fight-stage" aria-label="boxing animation">
-          <div id="fight-canvas" class="fight-canvas"></div>
-        </section>
-
-        <section class="controls">
-          <button id="punch-btn" type="button">Punch</button>
-          <button id="auto-btn" type="button">Auto: Off</button>
-          <button id="shop-btn" type="button">Shop</button>
-          <button id="restart-btn" type="button">Next</button>
-        </section>
-
-        <section id="shop-panel" class="shop hidden">
-          <button id="use-potion-btn" type="button">Use Potion (+30 HP)</button>
-          <button id="buy-potion-btn" type="button">Buy Potion (20 Gold)</button>
-          <button id="buy-gloves-btn" type="button">Buy Gloves Upgrade (50 Gold)</button>
-        </section>
-
-        <section class="message-box">
-          <p id="status" class="status" role="status">Land the first punch!</p>
-          <div role="log" aria-label="Fight log">
-            <ul id="log" class="log"></ul>
+          <div class="side foe">
+            <h2 id="cpu-name">Scrap Bot</h2>
+            <div class="bar"><div id="cpu-bar" class="fill them"></div></div>
+            <p class="numbers">
+              <span><span class="sr-only">Opponent's health: </span><span id="cpu-hp">100</span>/<span id="cpu-max">100</span></span>
+              <span id="enemy-type"></span>
+            </p>
           </div>
-        </section>
+        </div>
+
+        <div class="stage">
+          <div id="fight-canvas" class="fight-canvas"></div>
+          <div id="pops" class="pops" aria-hidden="true"></div>
+        </div>
+
+        <div class="deck">
+          <p id="status" class="status" role="status"></p>
+          <div class="controls">
+            <button id="punch-btn" class="main-action" type="button">Punch</button>
+            <button id="use-potion-btn" type="button">Potion (<span class="potions">0</span>)</button>
+            <button id="auto-btn" type="button">Auto: Off</button>
+            <button id="corner-btn" type="button" aria-haspopup="dialog">Corner</button>
+          </div>
+        </div>
       </section>
 
-      <p class="back"><a href="../#games">&lsaquo; Back to Games</a></p>
+      <dialog id="corner" class="corner" aria-labelledby="corner-title">
+        <div class="corner-inner">
+          <header>
+            <h2 id="corner-title">Your corner</h2>
+            <button id="corner-close-btn" type="button">Close</button>
+          </header>
+
+          <dl class="stats">
+            <div><dt>Level</dt><dd class="level">1</dd></div>
+            <div><dt>XP</dt><dd><span id="xp">0</span>/<span id="xp-next">100</span></dd></div>
+            <div><dt>Attack</dt><dd>+<span id="atk-bonus">2</span></dd></div>
+            <div><dt>Gold</dt><dd class="gold">0</dd></div>
+            <div><dt>Potions</dt><dd class="potions">0</dd></div>
+          </dl>
+
+          <h3>Shop</h3>
+          <div class="shop">
+            <button id="buy-potion-btn" type="button">
+              <strong>Potion</strong><span>Heals 30 health in a fight</span><span class="price">20 gold</span>
+            </button>
+            <button id="buy-gloves-btn" type="button">
+              <strong>Better gloves</strong><span>+2 attack, for good</span><span class="price">50 gold</span>
+            </button>
+          </div>
+          <p id="corner-status" class="corner-status" role="status"></p>
+
+          <h3 id="change-class">Boxer</h3>
+          <div id="corner-classes" class="classes" role="group" aria-labelledby="change-class"></div>
+          <p id="class-note" class="note">You can change boxer between fights.</p>
+
+          <h3>Fight log</h3>
+          <ul id="log" class="log" tabindex="0" aria-label="Fight log"></ul>
+
+          <p class="back"><a href="../#games">&lsaquo; Back to Games</a></p>
+        </div>
+      </dialog>
     </main>
 
     <script src="https://cdn.babylonjs.com/v9.40.0/babylon.js" integrity="sha384-mdnVsGJ6suVHrFvTeLjfryAQIDQon85SwJnFnIYop1mb0jmeURr46W+fUfFtBg41" crossorigin="anonymous"></script>
