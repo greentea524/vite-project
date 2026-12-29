@@ -1,12 +1,15 @@
 import big2 from "./assets/games/big2.webp";
 import boxing from "./assets/games/boxing.webp";
 import boxingLarge from "./assets/games/boxing-large.webp";
+import deckRunner from "./assets/games/deck-runner.webp";
 import dice21 from "./assets/games/dice21.webp";
+import ding from "./assets/games/ding.webp";
 import invasion from "./assets/games/invasion.webp";
 import lanternKeeper from "./assets/games/lantern-keeper.webp";
 import lumibug from "./assets/games/lumibug.webp";
 import minesweeper from "./assets/games/minesweeper.webp";
 import platformer from "./assets/games/platformer.webp";
+import potionSort from "./assets/games/potion-sort.webp";
 import sudoku from "./assets/games/sudoku.webp";
 import tictactoe from "./assets/games/tictactoe.webp";
 import treasure from "./assets/games/treasure.webp";
@@ -118,6 +121,29 @@ export const GAME_FILTERS = [
   "Puzzle",
   "Adventure",
   "Quick",
+];
+
+export const ITCH_URL = "https://greentea524.itch.io/";
+
+export const ITCH_GAMES = [
+  {
+    title: "Deck Runner",
+    href: `${ITCH_URL}deck-runner`,
+    image: deckRunner,
+    description: "Sprint, jump and slide through a 3D tunnel.",
+  },
+  {
+    title: "Potion Sort",
+    href: `${ITCH_URL}potion-sort`,
+    image: potionSort,
+    description: "Pour until every flask is one color.",
+  },
+  {
+    title: "Ding!",
+    href: `${ITCH_URL}ding`,
+    image: ding,
+    description: "Fight a hotel's furniture on the beat.",
+  },
 ];
 
 export const FEATURED = {

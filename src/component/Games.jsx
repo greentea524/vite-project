@@ -1,4 +1,4 @@
-import { GAMES, GAME_FILTERS } from "../content.js";
+import { GAMES, GAME_FILTERS, ITCH_GAMES, ITCH_URL } from "../content.js";
 import GameCard from "./GameCard.jsx";
 import NewTabLink from "./NewTabLink.jsx";
 
@@ -30,6 +30,17 @@ function Games({ filter, onFilter }) {
           <GameCard key={game.title} game={game} />
         ))}
       </div>
+      <section className="itch">
+        <div className="section-head">
+          <h2>On itch.io</h2>
+          <NewTabLink href={ITCH_URL}>See my itch.io page</NewTabLink>
+        </div>
+        <div className="game-grid">
+          {ITCH_GAMES.map((game) => (
+            <GameCard key={game.title} game={game} />
+          ))}
+        </div>
+      </section>
       <p className="more-games">
         Want more?{" "}
         <NewTabLink href="https://greentea524.github.io/games/">
