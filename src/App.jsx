@@ -1,209 +1,169 @@
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
-import ReactTabHeader from "./component/ReactTabHeader.jsx";
-import React, { useReducer, useEffect, useRef } from "react";
+import { setMode, useColorMode } from "./colorMode.js";
+import { NAV, parseRoute, routeName } from "./routes.js";
+import ActivityDashboard from "./component/analytics/ActivityDashboard.jsx";
+import DiceBlackjack from "./component/DiceBlackjack.jsx";
+import FuelCalculator from "./component/FuelCalculator.jsx";
+import Games from "./component/Games.jsx";
+import Home from "./component/Home.jsx";
+import Minesweeper from "./component/Minesweeper.jsx";
+import NewTabLink from "./component/NewTabLink.jsx";
+import Projects from "./component/Projects.jsx";
+import RubiksCubeSolver from "./component/rubiks/RubiksCubeSolver.jsx";
+import Sudoku from "./component/Sudoku.jsx";
+import TicTacToe from "./component/boardgame.jsx";
+import Utilities from "./component/Utilities.jsx";
 
-const ACTIONS = {
-  CHANGE_THEME: "CHANGE_THEME",
+const ITEMS = {
+  minesweeper: Minesweeper,
+  dice21: DiceBlackjack,
+  sudoku: Sudoku,
+  tictactoe: TicTacToe,
+  fuelcalculator: FuelCalculator,
+  rubikscube: RubiksCubeSolver,
 };
 
-// Self-hosted theme stylesheets (see public/themes/README.md); the keys are
-// the radio-button values, kept as the historical package names
-const THEME_FILES = {
-  "98.css": "themes/98/98.css",
-  "xp.css": "themes/xp/XP.css",
-  "7.css": "themes/7/7.css",
+const NAV_ICONS = {
+  home: <path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />,
+  projects: (
+    <path d="M4 7.5A1.5 1.5 0 0 1 5.5 6H10l2 2.5h6.5A1.5 1.5 0 0 1 20 10v7.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
+  ),
+  utilities: (
+    <>
+      <path d="M5 8h8M17 8h2M5 16h2M11 16h8" />
+      <circle cx="15" cy="8" r="2" />
+      <circle cx="9" cy="16" r="2" />
+    </>
+  ),
+  games: (
+    <>
+      <rect x="3.5" y="8" width="17" height="10" rx="4.5" />
+      <path d="M8 11.5v3M6.5 13h3M15 12h.01M17 14h.01" />
+    </>
+  ),
 };
 
-function reducer(state, action) {
-  switch (action.type) {
-    case ACTIONS.CHANGE_THEME:
-      return { ...state, theme: action.payload.theme };
-    default:
-      return state;
-  }
-}
+// The title index.html ships with
+const HOME_TITLE = document.title;
 
-const DEFAULT_THEME = "xp.css";
-
-// Storage can throw (blocked cookies, some private modes); a theme choice is
-// not worth failing to render over. index.html reads the same key before first
-// paint, so a remembered theme does not flash XP on load.
-function readSavedTheme() {
-  try {
-    const saved = localStorage.getItem("theme");
-    return Object.hasOwn(THEME_FILES, saved) ? saved : DEFAULT_THEME;
-  } catch {
-    return DEFAULT_THEME;
-  }
-}
-
-function skipToContent(event) {
-  event.preventDefault();
-  const panel = document.querySelector("#main-content .tab-pane.active");
-  panel.tabIndex = -1;
-  panel.focus();
+function useRoute() {
+  const [route, setRoute] = useState(() => parseRoute(window.location.hash));
+  useEffect(() => {
+    const sync = () => setRoute(parseRoute(window.location.hash));
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  return route;
 }
 
 function App() {
-  const [state, dispatch] = useReducer(reducer, undefined, () => ({
-    theme: readSavedTheme(),
-  }));
-  const creditsRef = useRef(null);
+  const route = useRoute();
+  const mode = useColorMode();
+  const otherMode = mode === "dark" ? "light" : "dark";
+  // Kept here so that Back from a game returns to the same list
+  const [gameFilter, setGameFilter] = useState("All");
+  const mainRef = useRef(null);
+  const backRef = useRef(null);
+  const shownRef = useRef(route);
 
   useEffect(() => {
-    // The default theme is a static <link id="theme-css"> in index.html so
-    // the first paint is already styled; switching just retargets its href
-    const link = document.getElementById("theme-css");
-    link.href = `${import.meta.env.BASE_URL}${THEME_FILES[state.theme]}`;
-    try {
-      localStorage.setItem("theme", state.theme);
-    } catch {
-      // Not remembered this time; the switch itself still worked
-    }
-  }, [state.theme]);
+    const name = routeName(route);
+    document.title = name ? `${name} — greentea524` : HOME_TITLE;
 
-  const handleThemeChange = (event) => {
-    dispatch({
-      type: ACTIONS.CHANGE_THEME,
-      payload: { theme: event.target.value },
-    });
-  };
+    // A page reached by a link starts at the top. One reached with Back or
+    // Forward has been marked before, and the browser puts it back where it was.
+    const isNew = !window.history.state?.seen;
+    if (isNew) window.history.replaceState({ seen: true }, "");
+    if (shownRef.current === route) return;
+    shownRef.current = route;
+    if (isNew) window.scrollTo(0, 0);
+
+    // The link that was followed may be gone now; without this, keyboard and
+    // screen-reader users are dropped back at the top of the document.
+    if (backRef.current) backRef.current.focus({ preventScroll: true });
+    else if (document.activeElement === document.body) {
+      mainRef.current.focus({ preventScroll: true });
+    }
+  }, [route]);
+
+  const Item = ITEMS[route.item];
+  let content;
+  if (Item) content = <Item />;
+  else if (route.page === "projects") content = <Projects />;
+  else if (route.page === "utilities") content = <Utilities />;
+  else if (route.page === "games") {
+    content = <Games filter={gameFilter} onFilter={setGameFilter} />;
+  } else if (route.page === "activity") content = <ActivityDashboard />;
+  else content = <Home />;
+
+  const parent = Item ? route.page : route.page === "activity" ? "home" : null;
 
   return (
     <>
-      <div className="App" data-theme={state.theme}>
-        {/* Moves focus itself: following a real #fragment would be read as a
-            route by ReactTabHeader and land on Home. */}
-        <a className="skip-link" href="#main-content" onClick={skipToContent}>
-          Skip to content
-        </a>
-        <div className="theme-switcher">
-          <section className="field-row" style={{ gap: '12px' }}>
-            <div className="field-row" style={{ gap: '4px', margin: 0 }}>
-              <input 
-                type="radio" 
-                id="theme-98" 
-                name="theme" 
-                value="98.css" 
-                checked={state.theme === "98.css"} 
-                onChange={handleThemeChange} 
-              />
-              <label htmlFor="theme-98">Windows 98</label>
-            </div>
-            <div className="field-row" style={{ gap: '4px', margin: 0 }}>
-              <input 
-                type="radio" 
-                id="theme-xp" 
-                name="theme" 
-                value="xp.css" 
-                checked={state.theme === "xp.css"} 
-                onChange={handleThemeChange} 
-              />
-              <label htmlFor="theme-xp">Windows XP</label>
-            </div>
-            <div className="field-row" style={{ gap: '4px', margin: 0 }}>
-              <input 
-                type="radio" 
-                id="theme-7" 
-                name="theme" 
-                value="7.css" 
-                checked={state.theme === "7.css"} 
-                onChange={handleThemeChange} 
-              />
-              <label htmlFor="theme-7">Windows 7</label>
-            </div>
-            {/* Kept as a span rather than promoted to a <button>: the
-                retro themes style every <button> with their own beveled
-                box-shadow and colour, which drew this as a black square in
-                98.css. What the ticket actually asked for is the hit area
-                (it was 22x26), and Space now activates it as well as Enter —
-                a real button responds to both, and this only handled Enter
-                (#148). */}
-            <span
-              className="theme-credits-btn"
-              onClick={() => creditsRef.current.showModal()}
-              aria-label="Theme Credits"
-              title="Theme Credits"
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  creditsRef.current.showModal();
-                }
-              }}
+      {/* Moves focus itself: following a real #fragment would be read as a
+          route and open Home. */}
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          mainRef.current.focus();
+        }}
+      >
+        Skip to content
+      </a>
+
+      <header className="site-header">
+        <div className="wrap">
+          <a className="site-mark" href="#home">
+            greentea524
+          </a>
+          <nav aria-label="Main">
+            {NAV.map((page) => {
+              const isOpen = page === (parent ?? route.page);
+              return (
+                <a
+                  key={page}
+                  href={`#${page}`}
+                  aria-current={isOpen ? (parent ? "true" : "page") : undefined}
+                  // Already here: no navigation happens, so go up instead
+                  onClick={() => isOpen && !parent && window.scrollTo(0, 0)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    {NAV_ICONS[page]}
+                  </svg>
+                  {routeName({ page, item: null }) ?? "Home"}
+                </a>
+              );
+            })}
+          </nav>
+          <div className="site-tools">
+            <NewTabLink href="https://github.com/greentea524">GitHub</NewTabLink>
+            <button
+              type="button"
+              aria-label={`Switch to ${otherMode} mode`}
+              onClick={() => setMode(otherMode)}
             >
-              ℹ️
-            </span>
-          </section>
-        </div>
-
-        {/* showModal() supplies what the hand-built overlay lacked: Escape to
-            close, focus kept inside, and focus returned to the button. A click
-            whose target is the dialog itself landed on the backdrop. */}
-        <dialog
-          ref={creditsRef}
-          className="credits-dialog"
-          aria-labelledby="credits-title"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) event.currentTarget.close();
-          }}
-        >
-          <div className="window">
-            <div className="title-bar">
-              <div className="title-bar-text" id="credits-title">
-                Theme Credits
-              </div>
-              <div className="title-bar-controls">
-                <button aria-label="Close" onClick={() => creditsRef.current.close()}></button>
-              </div>
-            </div>
-            <div className="window-body" style={{ padding: '16px' }}>
-              <p>These awesome CSS themes are open-source projects created by the community:</p>
-              <ul style={{ margin: '16px 0', paddingLeft: '24px' }}>
-                <li style={{ marginBottom: '8px' }}>
-                  <strong>Windows 98</strong> (<code>98.css</code>) by Jordan Scales (<a href="https://github.com/jdan" target="_blank" rel="noreferrer">@jdan</a>)
-                </li>
-                <li style={{ marginBottom: '8px' }}>
-                  <strong>Windows XP</strong> (<code>xp.css</code>) by <a href="https://github.com/botoxparty" target="_blank" rel="noreferrer">@botoxparty</a>
-                </li>
-                <li>
-                  <strong>Windows 7</strong> (<code>7.css</code>) by Khang Nguyen (<a href="https://github.com/khang-nd" target="_blank" rel="noreferrer">@khang-nd</a>)
-                </li>
-              </ul>
-              <div style={{ textAlign: 'center', marginTop: '24px' }}>
-                <button onClick={() => creditsRef.current.close()}>Awesome!</button>
-              </div>
-            </div>
+              {otherMode === "dark" ? "Dark" : "Light"}
+            </button>
           </div>
-        </dialog>
-
-        <div className="window">
-          <div className="title-bar">
-            <div className="title-bar-text">
-              {"C:\\Windows\\User\\¯|_(ツ)_/¯.exe"}
-            </div>
-            <div className="title-bar-controls">
-              {/* Decoration, not controls (#148). None of these has ever
-                  had an onClick, but as <button>s with accessible names they
-                  took keyboard focus and announced as "Minimize, button" —
-                  three tab stops before the real navigation that promised an
-                  action and delivered nothing. aria-hidden takes them out of
-                  the accessibility tree; the aria-label has to stay because
-                  the XP theme draws each glyph with
-                  button[aria-label=Minimize] and friends. The Close button
-                  inside the Theme Credits dialog below is a real control and
-                  is untouched. */}
-              <button type="button" aria-label="Minimize" aria-hidden="true" tabIndex={-1}></button>
-              <button type="button" aria-label="Maximize" aria-hidden="true" tabIndex={-1}></button>
-              <button type="button" aria-label="Close" aria-hidden="true" tabIndex={-1}></button>
-            </div>
-          </div>
-          <main className="window-body" id="main-content">
-            <ReactTabHeader theme={state.theme} />
-          </main>
         </div>
-      </div>
+      </header>
+
+      <main
+        className={`wrap page-${Item ? "item" : route.page}`}
+        id="main-content"
+        ref={mainRef}
+        tabIndex={-1}
+      >
+        {parent && (
+          <a className="back-link" href={`#${parent}`} ref={backRef}>
+            <span aria-hidden="true">←</span> Back to {parent}
+          </a>
+        )}
+        {content}
+      </main>
     </>
   );
 }

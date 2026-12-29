@@ -1,9 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import {
-  buildContributionsUrl,
-  parseContributions,
-} from "../github/contributions.js";
+import { useColorMode } from "../../colorMode.js";
 import {
   RANGE_PRESETS,
   WEEKDAY_LABELS,
@@ -23,7 +19,8 @@ import {
   weekdayTotals,
   weekdayOf,
 } from "./model.js";
-import { PALETTE } from "./palette.js";
+import { PALETTES } from "./palette.js";
+import { USERNAME, useContributions } from "./useContributions.js";
 import {
   composeSvg,
   downloadBlob,
@@ -37,8 +34,6 @@ import CalendarHeatmap from "./CalendarHeatmap.jsx";
 import WeekdayChart from "./WeekdayChart.jsx";
 import "./analytics.css";
 
-const USERNAME = "greentea524";
-const YEAR = "last";
 const ROWS_PER_PAGE = [25, 50, 100];
 const NUMBER = new Intl.NumberFormat();
 const LONG_DATE = new Intl.DateTimeFormat(undefined, {
@@ -46,14 +41,6 @@ const LONG_DATE = new Intl.DateTimeFormat(undefined, {
   day: "numeric",
   year: "numeric",
 });
-
-async function fetchContributions({ signal }) {
-  const response = await fetch(buildContributionsUrl(USERNAME, YEAR), { signal });
-  if (!response.ok) {
-    throw new Error(`GitHub contributions request failed (${response.status})`);
-  }
-  return parseContributions(await response.json());
-}
 
 function formatDate(iso) {
   const [year, month, day] = iso.split("-").map(Number);
@@ -68,14 +55,10 @@ function formatDate(iso) {
  * state, lays panels out, and nothing else.
  */
 function ActivityDashboard() {
-  const palette = PALETTE;
+  const palette = PALETTES[useColorMode()];
 
-  const { data, isPending, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ["github-contributions", USERNAME, YEAR],
-    queryFn: fetchContributions,
-    staleTime: 60 * 60 * 1000,
-    retry: 1,
-  });
+  const { data, isPending, isError, error, refetch, isFetching } =
+    useContributions();
 
   const series = useMemo(() => data ?? [], [data]);
   const bounds = useMemo(() => seriesBounds(series), [series]);
@@ -264,6 +247,7 @@ function ActivityDashboard() {
   if (isError) {
     return (
       <div className="viz-dashboard">
+        <h1>GitHub activity</h1>
         <div className="viz-state" role="alert">
           <p>
             Could not load contribution data
@@ -271,7 +255,6 @@ function ActivityDashboard() {
           </p>
           <button
             type="button"
-            className="viz-button"
             onClick={() => refetch()}
             disabled={isFetching}
           >
@@ -285,6 +268,7 @@ function ActivityDashboard() {
   if (series.length === 0 || !bounds) {
     return (
       <div className="viz-dashboard">
+        <h1>GitHub activity</h1>
         <p className="viz-state" role="status">
           No contribution activity found for the last year.
         </p>
@@ -296,9 +280,9 @@ function ActivityDashboard() {
 
   return (
     <div className="viz-dashboard">
-      <header className="viz-panel viz-header">
+      <header className="viz-header">
         <div>
-          <h2 className="viz-title">GitHub Activity</h2>
+          <h1>GitHub activity</h1>
           <p className="viz-copy">
             Every commit, pull request, issue and review by{" "}
             <a
@@ -308,8 +292,8 @@ function ActivityDashboard() {
             >
               @{USERNAME}
             </a>{" "}
-            over the last year. Drag the timeline, pick a weekday, or click a day
-            — every view below follows the same selection.
+            over the last year. Drag the timeline, pick a weekday or click a day,
+            and every view below follows the same selection.
           </p>
         </div>
 
@@ -353,7 +337,6 @@ function ActivityDashboard() {
             <button
               key={preset.id}
               type="button"
-              className="viz-button"
               aria-pressed={activePreset === preset.id}
               onClick={() => setRange(presetRange(series, preset.days))}
             >
@@ -394,23 +377,20 @@ function ActivityDashboard() {
         <div className="viz-filter-actions">
           <button
             type="button"
-            className="viz-button"
             onClick={reset}
             disabled={!filtersActive}
           >
             Reset
           </button>
-          <button type="button" className="viz-button" onClick={exportCsv}>
-            <i className="fa fa-download" aria-hidden="true" /> CSV
+          <button type="button" onClick={exportCsv}>
+            Download CSV
           </button>
           <button
             type="button"
-            className="viz-button"
             onClick={exportPng}
             disabled={exporting}
           >
-            <i className="fa fa-image" aria-hidden="true" />{" "}
-            {exporting ? "Rendering…" : "PNG"}
+            {exporting ? "Rendering…" : "Download PNG"}
           </button>
         </div>
       </div>
@@ -429,7 +409,7 @@ function ActivityDashboard() {
       ) : null}
 
       <section className="viz-panel">
-        <h3 className="viz-panel-title">Weekly volume</h3>
+        <h2 className="viz-panel-title">Weekly volume</h2>
         <p className="viz-panel-copy">
           Drag across the chart to select a range, or use the date fields above;
           click once to clear it.
@@ -447,7 +427,7 @@ function ActivityDashboard() {
       <section className="viz-panel">
         <div className="viz-panel-head">
           <div>
-            <h3 className="viz-panel-title">Calendar</h3>
+            <h2 className="viz-panel-title">Calendar</h2>
             <p className="viz-panel-copy">
               Click a day to pin the dashboard to it, or set both date fields
               above to that day.
@@ -486,7 +466,7 @@ function ActivityDashboard() {
       </section>
 
       <section className="viz-panel">
-        <h3 className="viz-panel-title">By weekday</h3>
+        <h2 className="viz-panel-title">By weekday</h2>
         <p className="viz-panel-copy">
           Totals within the selected range. Select a bar to filter.
         </p>
@@ -502,7 +482,7 @@ function ActivityDashboard() {
       <section className="viz-panel">
         <div className="viz-panel-head">
           <div>
-            <h3 className="viz-panel-title">Days in view</h3>
+            <h2 className="viz-panel-title">Days in view</h2>
             <p className="viz-panel-copy">
               Every number on this screen, one row per day.
             </p>
@@ -523,7 +503,7 @@ function ActivityDashboard() {
         </div>
 
         <div className="viz-table-wrap">
-          <table className="table table-hover viz-table">
+          <table className="viz-table">
             <thead>
               <tr>
                 {[
@@ -573,7 +553,6 @@ function ActivityDashboard() {
         <div className="viz-pagination">
           <button
             type="button"
-            className="viz-button"
             onClick={() => setPage((current) => Math.max(1, current - 1))}
             disabled={safePage === 1}
           >
@@ -584,7 +563,6 @@ function ActivityDashboard() {
           </span>
           <button
             type="button"
-            className="viz-button"
             onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
             disabled={safePage === totalPages}
           >

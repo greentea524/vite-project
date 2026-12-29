@@ -231,10 +231,8 @@ function RubiksCubeSolver() {
   else status = "Ready to solve.";
 
   return (
-    <div className="rubiks">
-      <h1 className="h4 rk-title">
-        <i className="fa fa-cube" aria-hidden="true"></i> Rubik's Cube Solver
-      </h1>
+    <div className="play rubiks">
+      <h1>Rubik's Cube Solver</h1>
       <p className="rk-credit">
         Solving powered by{" "}
         <a
@@ -320,9 +318,10 @@ function RubiksCubeSolver() {
       </div>
 
       {editing ? (
-        <div className="rk-actions">
+        <div className="play-actions">
           <button
             type="button"
+            className="btn-primary"
             ref={solveRef}
             onClick={handleSolve}
             disabled={!canSolve && !solving}
@@ -355,7 +354,7 @@ function RubiksCubeSolver() {
           </div>
           {/* aria-disabled at either end, not disabled: that would drop
               keyboard focus. Every handler is harmless there. */}
-          <div className="rk-actions rk-playback">
+          <div className="play-actions rk-playback">
             <button type="button" onClick={() => { setPlaying(false); setStep(0); }} aria-disabled={step === 0} aria-label="First move">
               ⏮
             </button>
@@ -381,7 +380,7 @@ function RubiksCubeSolver() {
               <option value={300}>Fast</option>
             </select>
           </div>
-          <div className="rk-actions">
+          <div className="play-actions">
             <button type="button" onClick={clearSolution}>
               Back to editing
             </button>

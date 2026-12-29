@@ -1,13 +1,11 @@
 import React from "react";
-import ReactDOM from "react-dom";
 import "./boardgame.css";
-import ProjectLinks from "./ProjectLinks";
 
 function Square(props) {
   return (
     <button
       type="button"
-      className="square"
+      className={`square square-${props.value ?? "empty"}`}
       onClick={props.onClick}
       aria-label={props.label}
     >
@@ -104,10 +102,14 @@ export default class Game extends React.Component {
     const winner = calculateWinner(current.squares);
 
     const moves = history.map((step, move) => {
-      const desc = move ? "Move #" + move : "Game start";
+      const desc = move ? "Move " + move : "Start";
       return (
         <li key={move}>
-          <button type="button" onClick={() => this.jumpTo(move)}>
+          <button
+            type="button"
+            aria-current={move === this.state.stepNumber ? "step" : undefined}
+            onClick={() => this.jumpTo(move)}
+          >
             {desc}
           </button>
         </li>
@@ -124,37 +126,33 @@ export default class Game extends React.Component {
     }
 
     return (
-      <>
-        <div className="game">
-          <h1 className="h3 mb-0">TicTacToe</h1>
-          <div className="game-score">
-            <span>X Wins: {this.state.xWins}</span>
-            <span>O Wins: {this.state.oWins}</span>
-          </div>
-          <div className="game-status" role="status">
-            {status}
-          </div>
-          <div className="game-board">
-            <Board
-              squares={current.squares}
-              onClick={(i) => this.handleClick(i)}
-            />
-          </div>
-          <button type="button" onClick={() => this.resetGame()}>
-            Reset Game
-          </button>
-          <div className="game-info">
+      <div className="play">
+        <h1>TicTacToe</h1>
+        <div className="play-stats">
+          <span>
+            X wins: <strong>{this.state.xWins}</strong>
+          </span>
+          <span>
+            O wins: <strong>{this.state.oWins}</strong>
+          </span>
+        </div>
+        <div className="play-status" role="status">
+          {status}
+        </div>
+        <Board squares={current.squares} onClick={(i) => this.handleClick(i)} />
+        <button type="button" onClick={() => this.resetGame()}>
+          Reset game
+        </button>
+        {moves.length > 1 && (
+          <div className="moves">
+            <h2>Go back to a move</h2>
             <ol>{moves}</ol>
           </div>
-        </div>
-      </>
+        )}
+      </div>
     );
   }
 }
-
-// ========================================
-
-//ReactDOM.createRoot(document.getElementById('tictac')).render(<Game />)
 
 function calculateWinner(squares) {
   const lines = [

@@ -328,9 +328,9 @@ function Sudoku() {
     selected === null || hasWon || cells[selected]?.given === true;
 
   return (
-    <div className="sudoku">
-      <h1 className="h3 sudoku-title">Sudoku</h1>
-      <p className="sudoku-instructions">
+    <div className="play sudoku">
+      <h1>Sudoku</h1>
+      <p className="play-help">
         Pick a cell, then type 1–9 or use the number pad. Backspace or ⌫
         clears it, and the arrow keys move between cells. Changing the
         difficulty starts a new game.
@@ -414,7 +414,7 @@ function Sudoku() {
       </div>
 
       {/* Always present, so that screen readers notice what appears in it */}
-      <div className="sudoku-status" role="status">
+      <div className="play-status" role="status">
         {hasWon ? <div className="sudoku-win">🎉 You Win! 🎉</div> : statusText}
       </div>
 
@@ -441,10 +441,9 @@ function Sudoku() {
         </button>
       </div>
 
-      <div className="sudoku-actions">
+      <div className="play-actions">
         <button
           type="button"
-          className="sudoku-hint"
           onClick={handleHint}
           disabled={hasWon}
         >
@@ -452,11 +451,10 @@ function Sudoku() {
         </button>
         <button
           type="button"
-          className="sudoku-new-game"
           ref={newGameRef}
           onClick={handleNewGame}
         >
-          New Game
+          New game
         </button>
       </div>
     </div>

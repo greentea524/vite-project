@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useReducer, useRef } from "react";
+import "./dice.css";
 
 const STARTING_BALANCE = 1000;
 const MAX_SCORE = 21;
@@ -8,14 +9,31 @@ const HIT_21_RETURN_MULTIPLIER = 2.5;
 const ROLL_ANIMATION_MS = 700;
 const ROLL_FRAME_MS = 90;
 const DEALER_ROLL_PAUSE_MS = 250;
-const DICE_FACES = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+// Which of a die's nine positions, read left to right, hold a pip
+const PIPS = {
+  1: [4],
+  2: [2, 6],
+  3: [2, 4, 6],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8],
+};
 
-function getDieFace(value) {
-  if (typeof value !== "number" || value < 1 || value > 6) {
-    return "□";
-  }
-
-  return DICE_FACES[value - 1];
+/** Blank until it has been rolled. */
+function Die({ value }) {
+  return (
+    <svg className="die" viewBox="0 0 60 60" aria-hidden="true">
+      <rect x="1" y="1" width="58" height="58" rx="12" />
+      {(PIPS[value] ?? []).map((position) => (
+        <circle
+          key={position}
+          cx={15 + (position % 3) * 15}
+          cy={15 + Math.floor(position / 3) * 15}
+          r="5.5"
+        />
+      ))}
+    </svg>
+  );
 }
 
 function rollTwoDice() {
@@ -124,27 +142,28 @@ function BalanceAndPayout({
   canRefill,
   onRefill,
   regularProfit,
-  regularReturn,
   hit21Profit,
-  hit21Return,
 }) {
   return (
     <>
-      <div className="d-flex gap-3 flex-wrap justify-content-center align-items-center mb-3">
-        <div style={{ fontWeight: 700 }}>Balance: ${balance}</div>
-        <div style={{ fontWeight: 700 }}>Current Bet: ${currentBet}</div>
-        {canRefill && (
-          <button type="button" onClick={onRefill}>
-            Refill $1000
-          </button>
-        )}
+      <div className="play-stats">
+        <span>
+          Balance: <strong>${balance}</strong>
+        </span>
+        <span>
+          Current bet: <strong>${currentBet}</strong>
+        </span>
       </div>
-      <div className="mb-3" style={{ fontWeight: 700 }}>
-        Win Odds: Regular 1:1 | Hit 21 Bonus 3:2
-        <br />
-        Regular win: +${regularProfit} (return ${regularReturn}) | Hit 21: +$
-        {hit21Profit} (return ${hit21Return})
-      </div>
+      {canRefill && (
+        <button type="button" onClick={onRefill}>
+          Refill $1000
+        </button>
+      )}
+      <p className="play-help">
+        A win pays 1:1, and exactly 21 pays 3:2.
+        {regularProfit > 0 &&
+          ` With this bet: +$${regularProfit}, or +$${hit21Profit} for 21.`}
+      </p>
     </>
   );
 }
@@ -161,10 +180,8 @@ function BetControls({
   placeBetRef,
 }) {
   return (
-    <div className="d-flex gap-2 flex-wrap justify-content-center align-items-center mb-3">
-      <label htmlFor="bet-input" className="mb-0">
-        Bet Amount:
-      </label>
+    <div className="play-actions">
+      <label htmlFor="bet-input">Bet amount</label>
       <input
         id="bet-input"
         type="number"
@@ -173,7 +190,6 @@ function BetControls({
         step="1"
         value={betInput}
         onChange={onBetInputChange}
-        style={{ width: 120 }}
         disabled={!canManageBet || currentBet > 0}
       />
       <button
@@ -182,11 +198,27 @@ function BetControls({
         onClick={onPlaceBet}
         disabled={!canPlaceBet}
       >
-        Place Bet
+        Place bet
       </button>
       <button type="button" onClick={onClearBet} disabled={!canClearBet}>
-        Cancel Bet
+        Cancel bet
       </button>
+    </div>
+  );
+}
+
+function Hand({ name, total, rolls, dice }) {
+  return (
+    <div className="hand">
+      <h2>{name}</h2>
+      <div className="hand-total">{total}</div>
+      <div className="hand-dice">
+        <Die value={dice[0]} />
+        <Die value={dice[1]} />
+      </div>
+      <div className="lede">
+        {rolls} {rolls === 1 ? "roll" : "rolls"}
+      </div>
     </div>
   );
 }
@@ -202,41 +234,35 @@ function MatchupPanel({
   latestDealerRoll,
 }) {
   return (
-    <div className="d-flex gap-4 flex-wrap justify-content-center mb-3">
-      <div className="text-center">
-        <h2 className="h5">Player</h2>
-        <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>
-          Total: {playerTotal}
-        </div>
-        <div>Rolls: {playerRolls.length}</div>
-        <div style={{ fontSize: "3.1rem", lineHeight: 1.1 }} aria-hidden="true">
-          {getDieFace(playerDisplayDice[0] ?? latestPlayerRoll?.dice?.[0])}{" "}
-          {getDieFace(playerDisplayDice[1] ?? latestPlayerRoll?.dice?.[1])}
-        </div>
-      </div>
-      <div className="text-center">
-        <h2 className="h5">Dealer</h2>
-        <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>
-          Total: {dealerTotal}
-        </div>
-        <div>Rolls: {dealerRolls.length}</div>
-        <div style={{ fontSize: "3.1rem", lineHeight: 1.1 }} aria-hidden="true">
-          {getDieFace(dealerDisplayDice[0] ?? latestDealerRoll?.dice?.[0])}{" "}
-          {getDieFace(dealerDisplayDice[1] ?? latestDealerRoll?.dice?.[1])}
-        </div>
-      </div>
+    <div className="dice-table">
+      <Hand
+        name="Player"
+        total={playerTotal}
+        rolls={playerRolls.length}
+        dice={[0, 1].map(
+          (i) => playerDisplayDice[i] ?? latestPlayerRoll?.dice?.[i],
+        )}
+      />
+      <Hand
+        name="Dealer"
+        total={dealerTotal}
+        rolls={dealerRolls.length}
+        dice={[0, 1].map(
+          (i) => dealerDisplayDice[i] ?? latestDealerRoll?.dice?.[i],
+        )}
+      />
     </div>
   );
 }
 
 function RollHistory({ title, rolls }) {
   return (
-    <div className="mb-3">
-      <h2 className="h6">{title}</h2>
+    <div>
+      <h2>{title}</h2>
       {rolls.length === 0 ? (
-        <div>No rolls yet.</div>
+        <p>No rolls yet.</p>
       ) : (
-        <ul className="list-unstyled ps-0 mb-0">
+        <ul>
           {rolls.map((roll, index) => (
             <li key={roll.id}>
               Roll {index + 1}: [{roll.dice[0]}, {roll.dice[1]}] = {roll.total}
@@ -432,10 +458,7 @@ function DiceBlackjack() {
   const activeBet =
     state.currentBet > 0 ? state.currentBet : normalizedBetInput;
   const regularProfit = activeBet > 0 ? activeBet : 0;
-  const regularReturn =
-    activeBet > 0 ? activeBet * REGULAR_WIN_RETURN_MULTIPLIER : 0;
   const hit21Profit = activeBet > 0 ? activeBet * 1.5 : 0;
-  const hit21Return = activeBet > 0 ? activeBet * HIT_21_RETURN_MULTIPLIER : 0;
 
   const statusText = useMemo(() => {
     if (state.result) {
@@ -597,8 +620,7 @@ function DiceBlackjack() {
 
   return (
     <div
-      className="p-3"
-      style={{ maxWidth: 760, width: "100%" }}
+      className="play"
       onFocus={(event) => {
         lastFocusedRef.current = event.target;
       }}
@@ -606,8 +628,8 @@ function DiceBlackjack() {
         if (!event.target.disabled) lastFocusedRef.current = null;
       }}
     >
-      <h1 className="h3">Dice 21: Player vs Dealer</h1>
-      <p className="mb-2 fs-5 fw-bold" role="status">
+      <h1>Dice 21</h1>
+      <p className="play-status" role="status">
         {statusText}
       </p>
       <BalanceAndPayout
@@ -616,9 +638,7 @@ function DiceBlackjack() {
         canRefill={canRefill}
         onRefill={handleRefill}
         regularProfit={regularProfit}
-        regularReturn={regularReturn}
         hit21Profit={hit21Profit}
-        hit21Return={hit21Return}
       />
       <BetControls
         betInput={state.betInput}
@@ -631,11 +651,6 @@ function DiceBlackjack() {
         onClearBet={handleClearBet}
         placeBetRef={placeBetRef}
       />
-      <div className="d-flex gap-3 flex-wrap justify-content-center mb-3">
-        <div style={{ fontWeight: 700 }}>Player Wins: {state.playerWins}</div>
-        <div style={{ fontWeight: 700 }}>Dealer Wins: {state.dealerWins}</div>
-        <div style={{ fontWeight: 700 }}>Ties: {state.ties}</div>
-      </div>
       <MatchupPanel
         playerTotal={state.playerTotal}
         dealerTotal={state.dealerTotal}
@@ -647,17 +662,18 @@ function DiceBlackjack() {
         latestDealerRoll={latestDealerRoll}
       />
 
-      <div className="d-flex gap-2 flex-wrap justify-content-center mb-3">
+      <div className="play-actions">
         {/* aria-disabled while dice are rolling: the handlers already ignore
             presses then, and really disabling would lose keyboard focus */}
         <button
           type="button"
+          className="btn-primary"
           ref={rollRef}
           onClick={handlePlayerRoll}
           disabled={!canPlayerRoll && !state.isPlayerRolling}
           aria-disabled={state.isPlayerRolling}
         >
-          Roll Dice
+          Roll dice
         </button>
         <button
           type="button"
@@ -668,12 +684,26 @@ function DiceBlackjack() {
           Stand
         </button>
         <button type="button" ref={newGameRef} onClick={handleReset}>
-          New Game
+          New game
         </button>
       </div>
 
-      <RollHistory title="Player Roll History" rolls={state.playerRolls} />
-      <RollHistory title="Dealer Roll History" rolls={state.dealerRolls} />
+      <div className="play-stats">
+        <span>
+          Player wins: <strong>{state.playerWins}</strong>
+        </span>
+        <span>
+          Dealer wins: <strong>{state.dealerWins}</strong>
+        </span>
+        <span>
+          Ties: <strong>{state.ties}</strong>
+        </span>
+      </div>
+
+      <div className="dice-history">
+        <RollHistory title="Player's rolls" rolls={state.playerRolls} />
+        <RollHistory title="Dealer's rolls" rolls={state.dealerRolls} />
+      </div>
     </div>
   );
 }

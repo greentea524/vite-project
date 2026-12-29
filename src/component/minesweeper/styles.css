@@ -1,69 +1,19 @@
-body {
-  margin: 0;
-  background-color: #333;
-  --display: flex;
-  align-items: center;
-  font-size: 1rem;
-  --flex-direction: column;
-  color: white;
-}
-
-.title {
-  font-size: 1rem;
-}
-
-.subtext {
-  color: blue;
-}
-
-#footertext {
-  font-size: 0.75rem;
-}
-
-.scoreboard {
-  /* darkgreen is 4.09:1 on 98.css's #c0c0c0 chrome, under the 4.5 floor for
-     text this size (1rem); this steps it to 5.60:1. */
-  color: #004d00;
-  font-size: 1rem;
-}
-
-.minesweeper-actions {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 0.5rem 0;
-}
-
-.minesweeper-actions .flagmode[aria-pressed="true"] {
-  outline: 3px solid var(--brand-end);
-  outline-offset: 1px;
-}
-
-.minesweeper-help {
-  margin: 0 0 0.75rem;
-  font-size: 0.9rem;
-}
-
-.minesweeper-container {
-  width: 100%;
-  max-width: 100%;
-  padding: 0.5rem;
-  box-sizing: border-box;
-}
-
 /* The tiles size themselves from this container, so the whole board is always
    on screen: a sideways scroll hid the last column on phones. */
 .board-wrapper {
   width: 100%;
   container-type: inline-size;
+  text-align: center;
 }
 
 .board {
+  --hidden: #5b8a68;
+  --shown: #ffffff;
   --size: 10;
   --pad: 10px;
   --gap: 4px;
   --tile-size: min(
-    35px,
+    42px,
     calc((100cqw - 2 * var(--pad) - (var(--size) - 1) * var(--gap)) / var(--size))
   );
   display: inline-grid;
@@ -71,9 +21,13 @@ body {
   grid-template-columns: repeat(var(--size), var(--tile-size));
   grid-template-rows: repeat(var(--size), var(--tile-size));
   gap: var(--gap);
-  /* #777 left the white numbers at 4.48:1, just under the 4.5 floor */
-  background-color: #707070;
-  margin: 0 auto;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+[data-mode="dark"] .board {
+  --hidden: #6fa07c;
+  --shown: #18201b;
 }
 
 /* Rows exist for screen readers; the tiles still lay out in .board's grid */
@@ -81,77 +35,51 @@ body {
   display: contents;
 }
 
-.board [data-status]:focus-visible {
-  outline: 3px solid #0a246a;
-  outline-offset: -1px;
-  box-shadow: inset 0 0 0 2px #fff;
-}
-
 .board [data-status] {
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  min-width: 0;
-  overflow: hidden;
-  touch-action: manipulation;
   display: flex;
-  justify-content: center;
   align-items: center;
-  color: white;
-  border: 2px solid #bbb;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--shown);
+  color: var(--ink);
+  font-size: clamp(0.85rem, 3.5vw, 1.1rem);
+  font-weight: 600;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 .board [data-status="hidden"] {
-  background-color: #bbb;
+  background: var(--hidden);
   cursor: pointer;
 }
 
-.board [data-status="mine"] {
-  background-color: red;
+.board [data-status="hidden"]:hover {
+  filter: brightness(1.12);
 }
 
-.board [data-status="number"] {
-  background-color: none;
+.board [data-status="mine"] {
+  background: #e0574c;
 }
 
 .board [data-status="marked"] {
-  background-color: yellow;
+  background: #f2cf63;
+  cursor: pointer;
 }
 
-a {
-  color: lightgreen;
+.board [data-status]:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px var(--panel);
 }
 
-@media (max-width: 768px) {
-  .minesweeper-container {
-    padding: 0.5rem 0.25rem;
-  }
-
-  .title {
-    font-size: 0.95rem;
-  }
-
-  .scoreboard {
-    font-size: 0.95rem;
-  }
-
-  .subtext {
-    font-size: 0.9rem;
-  }
-
+@media (max-width: 640px) {
   .board {
     --gap: 2px;
     --pad: 6px;
   }
 
   .board [data-status] {
-    border-width: 1px;
-    font-size: 0.85rem;
-  }
-
-  #footertext {
-    font-size: 0.7rem;
-    word-break: break-word;
+    border-radius: 4px;
   }
 }

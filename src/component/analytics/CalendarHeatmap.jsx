@@ -13,6 +13,7 @@ const TOP = 18;
 const GAP = 2;
 const MIN_CELL = 9;
 const MAX_CELL = 15;
+const MIN_LABEL_GAP = 26;
 
 /**
  * Day grid for the whole series. Cells outside the current selection keep their
@@ -66,6 +67,13 @@ function CalendarHeatmap({
     return palette.heat[rampIndexOf(bucket, thresholds.length)];
   };
 
+  // The series can open on the last days of a month, whose label would then
+  // print over the next one
+  const labelledMonths = grid.months.filter((month, index) => {
+    const next = grid.months[index + 1];
+    return !next || (next.column - month.column) * pitch >= MIN_LABEL_GAP;
+  });
+
   return (
     <div className="viz-plot viz-plot-scroll" ref={wrapRef}>
       <svg
@@ -74,7 +82,7 @@ function CalendarHeatmap({
         height={svgHeight}
         viewBox={`0 0 ${svgWidth} ${svgHeight}`}
         role="img"
-        aria-label="Contribution calendar. Each cell is one day; darker means more contributions."
+        aria-label="Contribution calendar. Each cell is one day; a stronger colour means more contributions."
       >
         <rect
           x="0"
@@ -84,7 +92,7 @@ function CalendarHeatmap({
           fill={palette.surface}
         />
 
-        {grid.months.map((month) => (
+        {labelledMonths.map((month) => (
           <text
             key={month.month}
             x={GUTTER + month.column * pitch}

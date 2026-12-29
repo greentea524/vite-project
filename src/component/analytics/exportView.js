@@ -32,6 +32,9 @@ export function serializeSvg(svg, { width, height }) {
   clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
+  // The page font is not available to a detached image; without a family the
+  // labels fall back to a serif
+  clone.setAttribute("font-family", "system-ui, sans-serif");
   return new XMLSerializer().serializeToString(clone);
 }
 

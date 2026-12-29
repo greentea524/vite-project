@@ -1,24 +1,36 @@
+/* Colours for the whole site, light and dark. Measured: every ink here is at
+   least 4.5:1 on --bg, --panel and --soft, and --edge (the outline of form
+   fields) at least 3:1. Check any change against all three. */
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
-
-  /* This app is light in every theme. The retro theme stylesheets (98/XP/7)
-     paint `body` white, so a dark `html` never reaches the page — the old
-     dark-first values here rendered near-white text on a white ground under
-     `prefers-color-scheme: dark`, and `color-scheme: light dark` handed the
-     native controls a dark palette on a light page. One light scheme is the
-     honest description of what actually renders. */
+  --bg: #f4f7f1;
+  --panel: #ffffff;
+  --soft: #e3e9de;
+  --line: #d5decf;
+  --edge: #7b8877;
+  --ink: #18211b;
+  --dim: #536051;
+  --accent: #28663b;
+  --on-accent: #ffffff;
+  --good: #1d6b38;
+  --bad: #a3231c;
+  --shadow: 0 8px 24px rgb(24 33 27 / 14%);
   color-scheme: light;
-  color: #213547;
-  background-color: #ffffff;
+}
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
+:root[data-mode="dark"] {
+  --bg: #141a16;
+  --panel: #1d2520;
+  --soft: #2a342d;
+  --line: #313c34;
+  --edge: #75836f;
+  --ink: #e9efe6;
+  --dim: #a6b3a2;
+  --accent: #a9d39a;
+  --on-accent: #11200f;
+  --good: #9bdc9a;
+  --bad: #ff9d92;
+  --shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  color-scheme: dark;
 }
 
 /* Quick taps in the mini-games must not count as double-tap-to-zoom. Pinch-zoom
@@ -27,65 +39,141 @@
 *,
 *::before,
 *::after {
+  box-sizing: border-box;
   touch-action: manipulation;
 }
 
-/* iPhones zoom in on a form field whose text is smaller than this. The retro
-   themes set theirs to 11px or so, hence !important. */
-@media (pointer: coarse) {
-  input,
-  select,
-  textarea {
-    font-size: 16px !important;
-  }
-
-  /* ...and the themes' 21px-high menus would cut that text off */
-  select {
-    height: 32px !important;
-  }
-}
-
-a {
-  font-weight: 500;
-  /* #646cff managed only 4.09:1 on white and 2.25:1 on 98.css's grey chrome.
-     Same hue, stepped down: 9.63:1 on white, 5.29:1 on #c0c0c0. */
-  color: #2f32ad;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #23257d;
+html {
+  /* Pages differ in height; without this everything shifts sideways as the
+     scrollbar comes and goes. */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  /* display: flex; */
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
+  min-width: 300px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.55 Figtree, "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
 }
 
 h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #f9f9f9;
+h2 {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+img,
+svg {
+  vertical-align: middle;
+}
+
+a {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+button,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
-  transition: border-color 0.25s;
   user-select: none;
   -webkit-user-select: none;
 }
-button:hover {
-  border-color: #646cff;
+
+button:hover:not(:disabled, [aria-disabled="true"]),
+.btn:hover {
+  border-color: var(--edge);
 }
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+
+button:disabled,
+button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-primary,
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* 1rem at least: iPhones zoom in on a form field with smaller text */
+input,
+select {
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+input::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

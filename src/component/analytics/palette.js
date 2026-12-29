@@ -1,57 +1,44 @@
 /**
- * Chart palette, resolved in JS rather than CSS.
- *
- * Two reasons it lives here and not in a stylesheet. The charts are inline SVG
+ * Chart palettes, resolved in JS rather than CSS: the charts are inline SVG
  * that gets serialized for the PNG export, and a detached SVG carries no
- * stylesheet — colours have to be presentation attributes for the exported
- * image to look like the screen. And the palette has to be validated against a
- * known surface, which means the surface has to be a fixed value somebody can
- * point at.
+ * stylesheet, so colours have to be presentation attributes for the exported
+ * image to look like the screen.
  *
- * ## Why there is no dark variant
+ * `surface` is --panel from index.css. Every mark below was validated against
+ * it with the dataviz `validate_palette.js`, separately for each mode:
  *
- * The dashboard commits to a light surface in every theme, on purpose. Measured
- * in the browser across all three retro themes and both `prefers-color-scheme`
- * settings, the backdrop behind a panel is light in all six combinations:
- *
- *   theme      backdrop behind the panel     both schemes
- *   98.css     #c0c0c0  (window chrome)
- *   xp.css     #ece9d8  (window chrome)
- *   7.css      #ffffff  (window body)
- *
- * `index.css` does set `html` to #242424 under dark scheme, but every theme
- * stylesheet paints `body` white on top of it, so the dark ground never
- * reaches the page. Styling the dashboard dark-first — which is the convention
- * elsewhere in App.css — therefore renders pale grey text on a light window,
- * which is unreadable. (That is worth fixing app-wide; it is not this file's
- * job.) Rather than inherit an unknown composite, `.viz-panel` paints an opaque
- * surface and the charts paint the same one, so the validated numbers below
- * hold in every theme.
- *
- * Values are from the dataviz reference palette, validated with its
- * `validate_palette.js` against that surface:
- *
- *   accent + selection, --pairs all ..................... ALL CHECKS PASS
- *     CVD ΔE 24.7 (protan), normal-vision ΔE 33.6, both ≥ 3:1 vs surface
- *   heat ramp, --ordinal ................................ ALL CHECKS PASS
- *     monotone lightness, ΔL gaps ≥ 0.06, light end #86b6ef at 2.06:1
+ *   accent + selection, --pairs all ... pass (colour-blind ΔE 14.9 at worst in
+ *     light; green with orange, the obvious pair, only managed 8)
+ *   heat, --ordinal ................... pass (even steps, faintest 2.1:1)
  */
-
-/** The opaque panel surface every chart paints and every check was run against. */
-export const SURFACE = "#fcfcfc";
-
-export const PALETTE = {
-  surface: SURFACE,
-  accent: "#2a78d6",
-  selection: "#eb6834",
-  textPrimary: "#1b1f24",
-  textSecondary: "#495057",
-  textMuted: "#6c757d",
-  grid: "#e3e6ea",
-  axis: "#c8ccd2",
-  empty: "#eceff3",
-  brushFill: "rgba(42, 120, 214, 0.10)",
-  outOfRange: "rgba(252, 252, 252, 0.66)",
-  // Ordinal ramp, light → dark: more contributions reads darker.
-  heat: ["#86b6ef", "#5598e7", "#256abf", "#104281"],
+export const PALETTES = {
+  light: {
+    surface: "#ffffff",
+    accent: "#2f7d47",
+    selection: "#8b3fc4",
+    textPrimary: "#18211b",
+    textSecondary: "#536051",
+    textMuted: "#5f6b5d",
+    grid: "#e3e9de",
+    axis: "#c3cdbd",
+    empty: "#e9eee5",
+    brushFill: "rgba(47, 125, 71, 0.10)",
+    outOfRange: "rgba(255, 255, 255, 0.66)",
+    // Weakest to strongest: more contributions stand out more from the surface
+    heat: ["#8dbf8b", "#5a9d66", "#2f7544", "#144a27"],
+  },
+  dark: {
+    surface: "#1d2520",
+    accent: "#5aa56a",
+    selection: "#a277e0",
+    textPrimary: "#e9efe6",
+    textSecondary: "#a6b3a2",
+    textMuted: "#a6b3a2",
+    grid: "#2f3932",
+    axis: "#46524a",
+    empty: "#2a342d",
+    brushFill: "rgba(90, 165, 106, 0.16)",
+    outOfRange: "rgba(29, 37, 32, 0.66)",
+    heat: ["#3a7a4c", "#5c9f69", "#86c088", "#bfe3b0"],
+  },
 };

@@ -1,23 +1,15 @@
 .sudoku {
   --cell-size: clamp(32px, 9.5vw, 52px);
-  width: min(100%, 520px);
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem;
+  --rule: #1f2937;
+  --cell-ink: #1f2937;
+  --thin: rgb(31 41 55 / 25%);
 }
 
-.sudoku-title {
-  margin: 0;
-}
-
-.sudoku-instructions {
-  margin: 0;
-  text-align: center;
-  font-size: 0.9rem;
-  opacity: 0.85;
+/* The nine boxes keep their own colours, dimmed */
+[data-mode="dark"] .sudoku {
+  --rule: #93a08f;
+  --cell-ink: #eef3ec;
+  --thin: rgb(233 239 230 / 20%);
 }
 
 .sudoku-board {
@@ -28,8 +20,9 @@
      board always fits on small/mobile screens. Square via aspect-ratio. */
   width: min(100%, calc(var(--cell-size) * 9));
   aspect-ratio: 1 / 1;
-  border: 3px solid #1f2937;
-  background: #1f2937;
+  border: 3px solid var(--rule);
+  border-radius: 6px;
+  background: var(--rule);
 }
 
 /* Row and cell wrappers exist for screen readers; the buttons still lay out in
@@ -43,22 +36,16 @@
   position: relative;
   width: 100%;
   height: 100%;
-  /* Override Windows theme button defaults (min-width/padding) that would
-     stretch cells into non-square rectangles and offset the digits. */
+  /* Undo the site's button shape, which would stretch the cells */
   min-width: 0;
   min-height: 0;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 0;
   line-height: 1;
   font-size: clamp(1rem, 4.5vw, 1.6rem);
   font-weight: 500;
-  cursor: pointer;
   padding: 0;
-  margin: 0;
-  border: 1px solid rgba(31, 41, 55, 0.25);
-  color: #1f2937;
+  border: 1px solid var(--thin);
+  color: var(--cell-ink);
   transition: background-color 0.12s ease, transform 0.05s ease;
 }
 
@@ -73,32 +60,51 @@
 .sudoku-cell.box-7 { background: #fcd5e5; }
 .sudoku-cell.box-8 { background: #d7f9e3; }
 
+[data-mode="dark"] .sudoku-cell.box-0 { background: #4a2c33; }
+[data-mode="dark"] .sudoku-cell.box-1 { background: #34422a; }
+[data-mode="dark"] .sudoku-cell.box-2 { background: #25394d; }
+[data-mode="dark"] .sudoku-cell.box-3 { background: #463c20; }
+[data-mode="dark"] .sudoku-cell.box-4 { background: #392f4f; }
+[data-mode="dark"] .sudoku-cell.box-5 { background: #1f4341; }
+[data-mode="dark"] .sudoku-cell.box-6 { background: #4a3323; }
+[data-mode="dark"] .sudoku-cell.box-7 { background: #472c3d; }
+[data-mode="dark"] .sudoku-cell.box-8 { background: #26422f; }
+
 /* Thicker borders to delineate the nine 3×3 boxes */
-.sudoku-cell.box-left { border-left: 2px solid #1f2937; }
-.sudoku-cell.box-top { border-top: 2px solid #1f2937; }
-.sudoku-cell.board-right { border-right: 2px solid #1f2937; }
-.sudoku-cell.board-bottom { border-bottom: 2px solid #1f2937; }
+.sudoku-cell.box-left { border-left: 2px solid var(--rule); }
+.sudoku-cell.box-top { border-top: 2px solid var(--rule); }
+.sudoku-cell.board-right { border-right: 2px solid var(--rule); }
+.sudoku-cell.board-bottom { border-bottom: 2px solid var(--rule); }
 
 .sudoku-cell.given {
   font-weight: 800;
-  color: #0f172a;
   cursor: default;
 }
 
-.sudoku-cell.selected {
-  outline: 3px solid #2563eb;
-  outline-offset: -3px;
+.sudoku-cell.selected,
+.sudoku-cell:focus {
   z-index: 1;
+  outline: 3px solid #1d4ed8;
+  outline-offset: -3px;
+}
+
+[data-mode="dark"] .sudoku-cell.selected,
+[data-mode="dark"] .sudoku-cell:focus {
+  outline-color: #9ec1ff;
 }
 
 /* Green text for cells in a fully-completed, correct row / column / box.
    Declared before .conflict so a conflicting cell still shows red. */
 .sudoku-cell.correct {
-  color: #15803d;
+  color: #12632f;
   font-weight: 700;
 }
 
-.sudoku-cell.conflict {
+[data-mode="dark"] .sudoku-cell.correct {
+  color: #a5e8a2;
+}
+
+.sudoku .sudoku-board .sudoku-cell.conflict {
   /* 4.83:1 under white; #ef4444 was 3.76:1 */
   background: #dc2626;
   color: #fff;
@@ -112,19 +118,6 @@
   font-size: 0.75rem;
   font-weight: 800;
   line-height: 1;
-}
-
-/* Keeps its line when empty so the pad does not jump under a tap */
-.sudoku-status {
-  min-height: 1.5rem;
-  text-align: center;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.sudoku-cell:focus {
-  outline: 3px solid #2563eb;
-  outline-offset: -3px;
 }
 
 .sudoku-difficulty {
@@ -149,30 +142,21 @@
   padding: 0.5rem 0;
   font-size: clamp(1.1rem, 4.5vw, 1.5rem);
   font-weight: 700;
-  cursor: pointer;
-}
-
-.sudoku-pad-btn:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-.sudoku-pad-erase {
-  grid-column: span 1;
 }
 
 .sudoku-win {
   font-size: clamp(1.4rem, 6vw, 2rem);
   font-weight: 800;
-  text-align: center;
-  padding: 0.5rem 1.25rem;
-  border-radius: 0.75rem;
   background: linear-gradient(90deg, #b91c1c, #80540a, #0b6e4f, #1d4ed8, #5f27cd);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   animation: sudoku-celebrate 2s linear infinite;
+}
+
+[data-mode="dark"] .sudoku-win {
+  background-image: linear-gradient(90deg, #ff9d92, #f2cf63, #9bdc9a, #9ec1ff, #c9a5f5);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -186,15 +170,8 @@
   100% { background-position: 300% 50%; }
 }
 
-.sudoku-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-}
-
 @media (max-width: 576px) {
   .sudoku {
     --cell-size: clamp(30px, 10vw, 40px);
-    width: 100%;
   }
 }

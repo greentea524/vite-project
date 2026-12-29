@@ -1,0 +1,71 @@
+.fuel {
+  width: min(100%, 860px);
+  margin: 0 auto;
+}
+
+.fuel > .lede {
+  margin-top: 0.75rem;
+}
+
+.fuel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  margin-top: 1.5rem;
+  padding: clamp(1.1rem, 4vw, 2rem);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.fuel-units {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.fuel-form-grid,
+.fuel-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1.25rem;
+}
+
+.fuel-form-grid label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.fuel-form-grid input {
+  width: 100%;
+}
+
+.fuel-form-grid input[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+
+.fuel-field-error {
+  margin-top: 0.35rem;
+  color: var(--bad);
+  font-size: 0.94rem;
+}
+
+.fuel-results {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.fuel-result {
+  display: flex;
+  flex-direction: column;
+}
+
+.fuel-result-label {
+  color: var(--dim);
+}
+
+.fuel-result-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}

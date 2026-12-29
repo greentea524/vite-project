@@ -81,7 +81,12 @@ function TimelineChart({
     });
     // Thin the ticks out until they stop colliding at narrow widths.
     const every = Math.ceil((ticks.length * 34) / Math.max(1, plotWidth));
-    return ticks.filter((_, index) => index % Math.max(1, every) === 0);
+    const thinned = ticks.filter((_, index) => index % Math.max(1, every) === 0);
+    // The series can open on the last days of a month, right beside the next
+    const [first, second] = thinned;
+    const isCrowded =
+      second && ((second.index - first.index) * plotWidth) / bins.length < 30;
+    return isCrowded ? thinned.slice(1) : thinned;
   }, [bins, plotWidth]);
 
   const indexAt = useCallback(

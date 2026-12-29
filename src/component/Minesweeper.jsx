@@ -1,27 +1,32 @@
 import React, { useEffect } from "react";
 import "./minesweeper/styles.css";
 import { newMineGame } from "./minesweeper/initGame.js";
+import NewTabLink from "./NewTabLink.jsx";
 
 function Minesweeper() {
   useEffect(() => newMineGame(), []);
 
   return (
-    <div className="minesweeper-container">
-      <h1 className="h3">Minesweeper</h1>
-      <div className="title">
-        Level: <span className="level odometer"></span> · Points:{" "}
-        <span className="scoreboard odometer"></span>
+    <div className="play minesweeper">
+      <h1>Minesweeper</h1>
+      <div className="play-stats">
+        <span>
+          Level: <strong className="level"></strong>
+        </span>
+        <span>
+          Points: <strong className="scoreboard"></strong>
+        </span>
       </div>
-      <div className="subtext" role="status"></div>
-      <div className="minesweeper-actions">
+      <div className="subtext play-status" role="status"></div>
+      <div className="play-actions">
         <button type="button" className="newgame">
-          New Game
+          New game
         </button>
         <button type="button" className="flagmode" aria-pressed="false">
           🚩 Flag mode
         </button>
       </div>
-      <p className="minesweeper-help">
+      <p className="play-help">
         Click to reveal a tile. Right-click, or turn on flag mode, to mark a
         mine. On a keyboard, move with the arrow keys, press Enter to reveal
         and F to flag.
@@ -34,34 +39,12 @@ function Minesweeper() {
           aria-label="Minesweeper board"
         ></div>
       </div>
-      <div id="footertext">
-        <p>
-          Made by
-          <a
-            href="https://github.com/WebDevSimplified"
-            target="_blank"
-            rel="noreferrer"
-          >
-            {" "}
-            WebDevSimplified{" "}
-          </a>
-        </p>
-        {/* <p>
-          Using{" "}
-          <a
-            href="https://github.hubspot.com/odometer/docs/welcome/"
-            target="_blank"
-          >
-            {" "}
-            Odometer{" "}
-          </a>
-        </p> */}
-        <p>
-          <a href="https://greentea524.github.io/">
-            https://greentea524.github.io/
-          </a>
-        </p>
-      </div>
+      <p className="play-help">
+        Made by{" "}
+        <NewTabLink href="https://github.com/WebDevSimplified">
+          WebDevSimplified
+        </NewTabLink>
+      </p>
     </div>
   );
 }

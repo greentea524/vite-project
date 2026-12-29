@@ -1,0 +1,69 @@
+.dice-table,
+.dice-history {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.hand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1.25rem 0.75rem;
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.hand h2,
+.dice-history h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.hand-total {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.hand-dice {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.die {
+  width: clamp(48px, 14vw, 64px);
+  height: auto;
+}
+
+/* White dice with dark pips, in either mode */
+.die rect {
+  fill: #fdfefc;
+  stroke: #7b8877;
+  stroke-width: 2;
+}
+
+.die circle {
+  fill: #18211b;
+}
+
+#bet-input {
+  width: 120px;
+}
+
+.dice-history {
+  color: var(--dim);
+  text-align: center;
+}
+
+.dice-history h2 {
+  color: var(--ink);
+}
+
+.dice-history ul {
+  padding: 0;
+  list-style: none;
+}

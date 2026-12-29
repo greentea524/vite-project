@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import "bootstrap/dist/css/bootstrap.min.css";
+import "./fuel.css";
 import { convertStateForUnitSystem, parsePositiveNumber } from "./fuelUnits.js";
 
 const UNIT_SYSTEMS = {
@@ -127,18 +127,14 @@ const FuelCalculator = () => {
   };
 
   return (
-    <div className="container mt-4">
-      <div className="modern-calculator-card">
-        <div className="fuel-calculator-header">
-          <h1>Fuel Calculator</h1>
-          <p className="fuel-calculator-intro">
-            Estimate trip fuel consumption and cost with metric or imperial units.
-          </p>
-        </div>
-        <div className="fuel-calculator-body">
-
+    <div className="fuel">
+      <h1>Fuel Calculator</h1>
+      <p className="lede">
+        Work out how much fuel a trip takes and what it costs.
+      </p>
+      <div className="fuel-card">
           <div
-            className="fuel-unit-toggle"
+            className="fuel-units"
             role="group"
             aria-label="Unit system"
           >
@@ -146,9 +142,6 @@ const FuelCalculator = () => {
               <button
                 key={key}
                 type="button"
-                className={`fuel-unit-chip ${
-                  state.unitSystem === key ? "is-active" : ""
-                }`}
                 onClick={() => handleUnitChange(key)}
                 aria-pressed={state.unitSystem === key}
               >
@@ -158,7 +151,7 @@ const FuelCalculator = () => {
           </div>
 
           <div className="fuel-form-grid">
-            <div className="form-group">
+            <div>
               <label htmlFor="fuel-distance">
                 {unitConfig.distanceLabel} ({unitConfig.distanceUnit})
               </label>
@@ -169,7 +162,6 @@ const FuelCalculator = () => {
                   validationErrors.distance ? "fuel-distance-error" : undefined
                 }
                 type="number"
-                className="form-control"
                 value={state.distance}
                 onChange={(event) =>
                   setState((current) => ({
@@ -192,7 +184,7 @@ const FuelCalculator = () => {
               )}
             </div>
 
-            <div className="form-group">
+            <div>
               <label htmlFor="fuel-efficiency">
                 {unitConfig.efficiencyLabel} ({unitConfig.efficiencyUnit})
               </label>
@@ -203,7 +195,6 @@ const FuelCalculator = () => {
                   validationErrors.efficiency ? "fuel-efficiency-error" : undefined
                 }
                 type="number"
-                className="form-control"
                 value={state.efficiency}
                 onChange={(event) =>
                   setState((current) => ({
@@ -228,7 +219,7 @@ const FuelCalculator = () => {
               )}
             </div>
 
-            <div className="form-group">
+            <div>
               <label htmlFor="fuel-price">
                 {unitConfig.priceLabel} ({unitConfig.priceUnit})
               </label>
@@ -239,7 +230,6 @@ const FuelCalculator = () => {
                   validationErrors.price ? "fuel-price-error" : undefined
                 }
                 type="number"
-                className="form-control"
                 value={state.price}
                 onChange={(event) =>
                   setState((current) => ({
@@ -264,7 +254,7 @@ const FuelCalculator = () => {
           </div>
 
           <div className="fuel-results">
-            <div className="fuel-result-card">
+            <div className="fuel-result">
               <span className="fuel-result-label">Estimated fuel needed</span>
               <strong className="fuel-result-value">
                 {calculations
@@ -272,13 +262,13 @@ const FuelCalculator = () => {
                   : "--"}
               </strong>
             </div>
-            <div className="fuel-result-card">
+            <div className="fuel-result">
               <span className="fuel-result-label">Total cost</span>
               <strong className="fuel-result-value">
                 {calculations ? formatCurrency(calculations.totalCost) : "--"}
               </strong>
             </div>
-            <div className="fuel-result-card">
+            <div className="fuel-result">
               <span className="fuel-result-label">
                 Cost per {unitConfig.distancePerCostUnit}
               </span>
@@ -291,11 +281,10 @@ const FuelCalculator = () => {
           </div>
 
           {hasErrors && (
-            <p className="fuel-calculator-note" role="status">
+            <p className="lede" role="status">
               Fix the highlighted fields to see an updated estimate.
             </p>
           )}
-        </div>
       </div>
     </div>
   );

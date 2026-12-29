@@ -3,22 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="A personal sandbox for experimenting with React: a fuel calculator, data analytics charts, a Rubik’s cube solver, and browser mini-games like TicTacToe, Minesweeper and Dice 21." />
-    <!-- Self-hosted retro Windows theme (see public/themes/); default must
-         match the initial theme in src/App.jsx, which swaps this link's href -->
-    <link rel="stylesheet" id="theme-css" href="themes/xp/XP.css" />
-    <!-- Apply a remembered theme before first paint; App.jsx saves it -->
+    <meta name="theme-color" content="#f4f7f1" />
+    <!-- Light or dark before first paint: the remembered choice, or else what
+         the device is set to. src/colorMode.js saves it and handles the rest. -->
     <script>
-      try {
-        var file = { "98.css": "98/98.css", "7.css": "7/7.css" }[
-          localStorage.getItem("theme")
-        ];
-        if (file) {
-          document.getElementById("theme-css").href = "themes/" + file;
+      (function () {
+        var mode;
+        try {
+          mode = localStorage.getItem("color-mode");
+        } catch (e) {}
+        if (mode !== "light" && mode !== "dark") {
+          mode = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
         }
-      } catch (e) {}
+        document.documentElement.dataset.mode = mode;
+        if (mode === "dark") {
+          document.querySelector('meta[name="theme-color"]').content = "#141a16";
+        }
+      })();
     </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap"
+    />
 
     <title>greentea524 — React sandbox, tools & mini-games</title>
   </head>
