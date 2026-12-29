@@ -116,7 +116,7 @@ function App() {
 
       <header className="site-header">
         <div className="wrap">
-          <a className="site-mark" href="#home">
+          <a className="site-mark" href="https://greentea524.github.io/">
             greentea524
           </a>
           <nav aria-label="Main">
